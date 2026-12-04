@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+@theme {
+  /* Community noticeboard: an off-white board, an ultramarine bar and actions, and jobs as flat index cards
+     in colour (sun yellow for what is next, coral for what needs you). Familjen Grotesk sets headings and big
+     figures; Inter Tight carries the text. */
+  --font-sans: "Inter Tight Variable", system-ui, sans-serif;
+  --font-display: "Familjen Grotesk", system-ui, sans-serif;
+  --color-canvas: #ecece6;
+  --color-shell: #f6f6f2;
+  --color-surface: #ffffff;
+  --color-card: #ffffff;
+  --color-ink: #1b1d22;
+  --color-muted: #4e525c;
+  --color-faint: #666a74;
+  --color-line: #e3e3dc;
+  --color-line-strong: #cfcfc6;
+  /* Ultramarine: the bar, links, focus and the one primary action. */
+  --color-accent: #2b3a8c;
+  --color-accent-strong: #22306f;
+  --color-accent-soft: #e6e9f6;
+  --color-next: #2b3a8c;
+  --color-next-strong: #22306f;
+  --color-next-soft: #e6e9f6;
+  /* Index-card fills: sun for what is next, coral for what needs you. Ink text on both. */
+  --color-sun: #ffd84d;
+  --color-coral: #ff6a3d;
+  --color-coral-soft: #ffe4da;
+  --color-held: #b13a12;
+  --color-held-soft: #fbe9e2;
+  --color-success: #1f7a4a;
+  --color-success-soft: #e6f2e6;
+  --color-star: #8a5a00;
+  --color-danger: #a32a1f;
+  --color-danger-soft: #fbeae7;
+  --color-danger-bright: #ff8a73;
+  --color-success-bright: #5fd08f;
+  /* One flat radius family: 6px inputs and tabs, 10px cards. */
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 10px;
+  --radius-3xl: 10px;
+}
+
+/* Headings speak in the display face, slightly tightened; body copy stays in the reading face. */
+@layer base {
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+  }
+  h1 {
+    letter-spacing: -0.02em;
+  }
+}
+
+/* Hours, credits, times and counts on even-width digits, so columns of figures line up. */
+@utility figures {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Landing page only. The skill ticker drifts sideways (the track holds two copies, so -50%
+   lands exactly on the repeat), and a fresh demo match rises in. Both are applied through
+   motion-safe utilities, so reduced motion never sees them. */
+@keyframes tick {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0.4;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The board's one authored moment: a taken time tears off its card, tilting and dropping a little as it comes
+   away, and goes back on Put back. Reduced motion keeps the white fill and ring that mark it taken. */
+.tab-torn {
+  background: #fff;
+  box-shadow: 0 6px 14px -6px rgb(27 29 34 / 0.35), inset 0 0 0 2px var(--color-accent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tab-torn {
+    animation: tear-off 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes tear-off {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translateY(2px) rotate(2deg);
+  }
+  100% {
+    transform: translateY(8px) rotate(-4deg);
+  }
+}
+
+/* The width every app page centres in (max-w-page). */
+@utility max-w-page {
+  max-width: 80rem;
+}
+
+html {
+  color-scheme: light;
+  /* Focus and anchor scrolling stop below the sticky navbar (64px; 117px on phones with the link row),
+     so a newly focused element such as the action notice is never hidden under it. */
+  scroll-padding-top: 5rem;
+}
+
+@media (max-width: 767px) {
+  html {
+    scroll-padding-top: 8.5rem;
+  }
+}
+
+::selection {
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
+}
+
+body {
+  caret-color: var(--color-accent);
+  background: var(--color-shell);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Phones show the main links as fixed bottom tabs; pages that have them get matching room at the end,
+   so the last row is never hidden behind the bar. */
+@media (width < 48rem) {
+  body:has([data-bottom-tabs]) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* Popovers sit beside their trigger where anchor positioning exists; elsewhere the UA centres them. */
+@supports (anchor-name: --a) {
+  .anchored-popover {
+    inset: auto;
+    margin: 8px 0 0;
+    top: anchor(bottom);
+    left: anchor(left);
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+
+  /* Phones: too narrow to sit beside the trigger, so span the gutters and stay below it. */
+  @media (max-width: 639px) {
+    .anchored-popover {
+      left: 1rem;
+      right: 1rem;
+      width: auto;
+      position-try-fallbacks: flip-block;
+    }
+  }
+}
