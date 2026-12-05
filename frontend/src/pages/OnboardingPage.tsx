@@ -8,8 +8,8 @@ import { useCurrentUser } from '../hooks/useAuth'
 import { useOnboardingForm } from '../hooks/useOnboardingForm'
 import { useSkills } from '../hooks/useSkills'
 import { getViewerTimezone, summarizeAvailability } from '../utils/availability'
-import { GiftIcon } from '../components/common/icons'
 import BrandMark from '../components/common/BrandMark'
+import HairlineSection from '../components/common/HairlineSection'
 
 const STEP_LABELS = ['Teach', 'Learn', 'Availability']
 
@@ -42,7 +42,7 @@ export default function OnboardingPage() {
       <p className="mb-8"><BrandMark /></p>
       <StepIndicator steps={STEP_LABELS} current={form.step} />
 
-      <h1 ref={headingRef} tabIndex={-1} className="mt-8 text-3xl font-semibold text-balance outline-none sm:text-4xl">
+      <h1 ref={headingRef} tabIndex={-1} className="mt-8 text-4xl font-normal text-balance outline-none sm:text-5xl">
         {copy.title}
       </h1>
       <p className="mt-2 mb-6 text-muted">{copy.intro}</p>
@@ -81,8 +81,8 @@ export default function OnboardingPage() {
             <AvailabilityPicker selected={form.slots} onSlotChange={form.setSlot} />
             <p className="mt-3 text-sm text-muted">Times shown in {getViewerTimezone()}.</p>
           </div>
-          <aside className="space-y-4">
-            <h2 className="text-sm font-semibold">Your Swap Card preview</h2>
+          <aside aria-label="Your Swap Card preview">
+            <HairlineSection id="preview-heading" title="Your Swap Card preview" meta="what members see">
             <SwapCard
               name={user.name}
               avatarUrl={user.avatarUrl}
@@ -90,9 +90,7 @@ export default function OnboardingPage() {
               learnSkills={form.learnSkills}
               availabilitySummary={summarizeAvailability(form.slots)}
             />
-            <p className="flex items-center gap-2 rounded-lg bg-success-soft p-4 text-sm font-medium text-ink">
-              <span className="text-success"><GiftIcon /></span>Finish to get 1 free credit
-            </p>
+            </HairlineSection>
           </aside>
         </div>
       )}

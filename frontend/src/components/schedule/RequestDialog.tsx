@@ -7,6 +7,7 @@ import type { MatchRecommendation } from '../../types'
 import { formatSlotDateTime } from '../../utils/timeSlots'
 import Button from '../common/Button'
 import Modal from '../common/Modal'
+import RecordLine from '../common/RecordLine'
 import { useToast } from '../../hooks/useToast'
 
 interface RequestDialogProps {
@@ -36,7 +37,6 @@ export default function RequestDialog({ match, onClose, onDone }: RequestDialogP
   const toast = useToast()
 
   const closeWord = canAnswer ? 'Decline' : 'Withdraw'
-  const creditNote = match.creditCost === 0 ? 'No credits are involved.' : canAnswer ? `${firstName}'s credit goes back to them.` : 'Your credit comes back.'
 
   async function run(action: 'accept' | 'close') {
     if (!request) return
@@ -47,7 +47,7 @@ export default function RequestDialog({ match, onClose, onDone }: RequestDialogP
         onDone(`Accepted. Your session with ${firstName} is booked for ${formatSlotDateTime(picked)}.`)
       } else {
         await (canAnswer ? declineSwapRequest(request.id) : cancelSwapRequest(request.id))
-        onDone(canAnswer ? `Declined ${firstName}'s request. ${creditNote}` : `Withdrew your request to ${firstName}. ${creditNote}`)
+        onDone(canAnswer ? `Declined ${firstName}'s request.` : `Withdrew your request to ${firstName}.`)
       }
     } catch (cause) {
       toast.error(
@@ -64,7 +64,7 @@ export default function RequestDialog({ match, onClose, onDone }: RequestDialogP
 
   const footer = isClosing ? (
     <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-      <p className="text-sm font-medium sm:mr-auto">{closeWord} {canAnswer ? `${firstName}'s request` : 'your request'}? {creditNote}</p>
+      <p className="text-sm font-medium sm:mr-auto">{closeWord} {canAnswer ? `${firstName}'s request` : 'your request'}?</p>
       <Button variant="secondary" onClick={() => setIsClosing(false)} disabled={isSending}>Go back</Button>
       {/* The button that asked is gone, so focus moves to the choice instead of dropping to the page. */}
       <Button autoFocus onClick={() => run('close')} isLoading={isSending}>Yes, {closeWord.toLowerCase()}</Button>
@@ -89,19 +89,14 @@ export default function RequestDialog({ match, onClose, onDone }: RequestDialogP
     <Modal title={canAnswer ? `${firstName}'s request` : `Your request to ${firstName}`} onClose={onClose} isLocked={isSending} footer={footer}>
       {/* Who teaches what comes first: it's the thing being agreed to. */}
       <p className="mt-2 font-semibold">
-        {match.creditCost === 0
-          ? `A free swap: you teach each other for an hour${skill ? `, starting with ${skill}` : ''}.`
+        {match.swapType === 'two_way'
+          ? `A two-way swap: you teach each other for an hour${skill ? `, starting with ${skill}` : ''}.`
           : canAnswer
             ? `You'd teach ${firstName} ${skill ?? 'for an hour'}.`
             : `You'd learn ${skill ?? 'for an hour'} from ${firstName}.`}
       </p>
-      <p className="mt-1 text-sm text-muted">
-        {match.creditCost === 0
-          ? 'No credits move.'
-          : canAnswer
-            ? `${firstName} has put 1 credit on hold for this. It's yours once the session is complete.`
-            : `Your 1 credit is held until ${firstName} replies. It comes back if they decline or the request expires.`}
-      </p>
+      {/* The requester's record is what an answer rests on, so it sits right under the trade. */}
+      {request && match.pendingRequestFrom === 'them' && <RecordLine record={request.requesterRecord} className="mt-1" />}
 
       {canAnswer && slots.length === 0 && <p className="mt-4 text-sm">None of the proposed times can still be booked. Suggest new times in Messages.</p>}
       {canAnswer && slots.length > 0 && (

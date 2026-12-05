@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom'
-import BrandMark from '../components/common/BrandMark'
+import BrandBar from '../components/common/BrandBar'
 import { getButtonClasses } from '../components/common/buttonStyles'
 import { useAuth } from '../hooks/useAuth'
 
@@ -26,14 +26,11 @@ export default function NotFoundPage() {
   const { pathname } = useLocation()
 
   return (
-    // The brand sits out of the flow, so the content centres on the browser window
-    // itself rather than on the space left under the brand row. The symmetric
-    // vertical padding keeps that true centre while clearing the brand on short screens.
-    <main className="relative flex min-h-dvh flex-col justify-center px-4 py-20 sm:px-8">
+    // The app's bar on top (wordmark on the page lines), the message centred in the space under it.
+    <>
+    <BrandBar />
+    <main className="flex min-h-[calc(100dvh-73px)] flex-col justify-center px-4 py-16 sm:px-8">
       <title>Page not found · Skill Swap</title>
-      <Link to="/" aria-label="Skill Swap home" className="absolute top-4 left-4 inline-flex min-h-11 items-center sm:left-8">
-        <BrandMark />
-      </Link>
       <div className="mx-auto w-full max-w-md">
         <EmptySeats />
         <p className="figures mt-8 font-display text-6xl font-semibold tracking-tight text-ink">404</p>
@@ -53,9 +50,9 @@ export default function NotFoundPage() {
             </>
           ) : (
             <>
-              <Link to="/" className={getButtonClasses('primary')}>
+              <a href="/" className={getButtonClasses('primary')}>
                 Go to the home page
-              </Link>
+              </a>
               <Link to="/login" className={getButtonClasses('secondary')}>
                 Sign in
               </Link>
@@ -64,5 +61,6 @@ export default function NotFoundPage() {
         </div>
       </div>
     </main>
+    </>
   )
 }

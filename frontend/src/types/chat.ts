@@ -1,4 +1,5 @@
 import type { SwapType } from './match'
+import type { MemberRecord } from './record'
 import type { User } from './user'
 
 export type SwapRequestStatus = 'pending' | 'confirmed' | 'declined' | 'cancelled' | 'expired'
@@ -7,6 +8,8 @@ export interface SwapRequest {
   id: string
   swapType: SwapType
   requesterId: string
+  // The requester's credibility, so the recipient can decide whether to accept.
+  requesterRecord: MemberRecord
   recipientId: string
   teacherId: string
   learnerId: string
@@ -25,7 +28,7 @@ export interface SwapRequest {
   // Set when a confirmed session is called off.
   cancelledBy: string | null
   cancelReason: string | null
-  // True when the cancelling member offered new times, which keeps a one-way credit in escrow.
+  // True when the cancelling member offered new times instead of just calling it off.
   hasAlternatives: boolean
   // When an unanswered request closes by itself. Null once it's been answered.
   expiresAt: string | null

@@ -17,7 +17,7 @@ export default function SkillsSection({ draft, onChange }: SkillsSectionProps) {
   const { teachSkills, learnSkills } = draft
 
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-2">
+    <div>
       <SettingsPanel id="teach-heading" title="You teach" hint="Shown to people learning these.">
         <SkillSelector
           {...shared}

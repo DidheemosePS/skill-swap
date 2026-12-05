@@ -12,4 +12,4 @@ async def complete_onboarding(session, user, body):
     found = await session.exec(select(Skill).where(Skill.id.in_(ids)))
 
     if len(found) != len(ids):
-        raise HTTPException(422, "Unknown skill_id") 
+        raise HTTPException(422, "Unknown skill_id")

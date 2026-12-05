@@ -65,7 +65,7 @@ export default function SkillSelector({
 
       {/* The empty prompt points at the search box, so it's hidden when the search can't load. */}
       {selected.length === 0 && status !== 'error' && (
-        <p className="rounded-lg border border-dashed border-line px-4 py-6 text-center text-sm text-muted">
+        <p className="text-sm text-muted">
           {emptyMessage}
         </p>
       )}

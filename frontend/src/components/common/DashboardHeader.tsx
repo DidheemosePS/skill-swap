@@ -20,13 +20,13 @@ export default function DashboardHeader({ firstName, needsCount }: DashboardHead
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-3xl font-semibold text-balance text-ink sm:text-4xl">{greeting(now.getHours())}, {firstName}</h1>
-        <p className="mt-1.5 min-h-6 text-sm text-muted">
+        <h1 className="text-4xl font-normal text-balance text-ink sm:text-5xl">{greeting(now.getHours())}, {firstName}</h1>
+        <p className="mt-2 min-h-6 text-muted">
           {today}
           {needsCount !== null && <> · {needsCount === 0 ? 'All caught up' : <><span className="figures">{needsCount}</span> {needsCount === 1 ? 'thing' : 'things'} to do</>}</>}
         </p>
       </div>
-      <Link to="/explore" className={getButtonClasses('primary', 'max-sm:hidden')}>Find a swap</Link>
+      <Link to="/explore" className={getButtonClasses('secondary', 'max-sm:hidden')}>Find a swap</Link>
     </div>
   )
 }

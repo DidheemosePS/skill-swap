@@ -61,12 +61,11 @@ export default function ChatBox({ conversation, skillNames, highlightRequestId, 
   function handleUpdated(message: Message) {
     applyMessage(message)
     if (message.kind !== 'swap_request') return
-    const { status: requestStatus, swapType, learnerId } = message.swapRequest
-    const paid = swapType === 'one_way'
+    const { status: requestStatus } = message.swapRequest
     const outcome: Partial<Record<typeof requestStatus, string>> = {
       confirmed: 'Booked. Chat is open, and the session is in Sessions.',
-      declined: `Declined. ${paid ? `${firstName}'s credit went back to them.` : 'Their times are open again.'}`,
-      cancelled: `Withdrawn. ${paid && learnerId === myId ? 'Your credit is back.' : 'Your times are open again.'}`,
+      declined: 'Declined. Their times are open again.',
+      cancelled: 'Withdrawn. Your times are open again.',
       pending: `New times sent to ${firstName}.`,
     }
     if (outcome[requestStatus]) setActionStatus(outcome[requestStatus] ?? null)
@@ -103,7 +102,7 @@ export default function ChatBox({ conversation, skillNames, highlightRequestId, 
 
       {actionStatus && <ActionStatus message={actionStatus} next={nextNeedsReply} onDismiss={() => setActionStatus(null)} />}
       {(settling || pinned?.kind === 'swap_request') && (
-        <div className={`px-3 pt-3 sm:px-6 sm:pt-4 ${pinned?.kind === 'swap_request' && pinned.swapRequest.id === highlightRequestId ? 'ring-2 ring-accent ring-inset' : ''}`}>
+        <div className={`pt-3 sm:pt-4 lg:pl-6 ${pinned?.kind === 'swap_request' && pinned.swapRequest.id === highlightRequestId ? 'ring-2 ring-accent ring-inset' : ''}`}>
           <PinnedRequestNote
             request={pinned?.kind === 'swap_request' ? pinned.swapRequest : null}
             sentAt={pinned?.sentAt ?? null}
@@ -120,7 +119,7 @@ export default function ChatBox({ conversation, skillNames, highlightRequestId, 
       )}
 
       <div className="relative min-h-0 flex-1">
-        <div ref={streamRef} onScroll={handleScroll} role="log" aria-label={`Conversation with ${peer.name}`} className="h-full space-y-3 overflow-y-auto overscroll-contain p-4 sm:px-6">
+        <div ref={streamRef} onScroll={handleScroll} role="log" aria-label={`Conversation with ${peer.name}`} className="h-full space-y-3 overflow-y-auto overscroll-contain py-4 lg:pl-6">
           {!hasLoaded && status === 'loading' && (
             <div role="status" aria-label="Loading messages" className="space-y-3">
               <Skeleton className="h-12 w-2/3" />

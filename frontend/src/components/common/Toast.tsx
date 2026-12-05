@@ -33,7 +33,7 @@ export default function Toast({ toast, onDismiss }: { toast: ToastItem; onDismis
       onMouseLeave={() => setIsPaused(false)}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
-      className="flex items-start gap-3 rounded-2xl bg-next py-3 pr-2 pl-3.5 text-sm text-white shadow-[0_12px_32px_rgb(22_24_29/0.28)] transition duration-300 ease-out starting:-translate-y-3 starting:opacity-0 motion-reduce:transition-none"
+      className="flex items-start gap-3 rounded-[14px] bg-next py-3 pr-2 pl-3.5 text-sm text-white shadow-[0_12px_32px_rgb(22_24_29/0.28)] transition duration-300 ease-out starting:-translate-y-3 starting:opacity-0 motion-reduce:transition-none"
     >
       {toast.person ? (
         <span aria-hidden="true" className="shrink-0"><Avatar name={toast.person.name} url={toast.person.avatarUrl} size="xs" /></span>

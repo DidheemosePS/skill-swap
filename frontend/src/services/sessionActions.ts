@@ -1,60 +1,29 @@
-import { CURRENT_USER_ID, mockCurrentUser, mockReviews, mockSessions, mockTransactions, mockWallet } from '../data/mockData'
+import { CURRENT_USER_ID, mockCurrentUser, mockReviews, mockSessions } from '../data/mockData'
 import type { ReviewDraft, Session, SessionStatus } from '../types'
 import { getExpectedOutcome, getSessionEndMs, getSettlesAtMs } from '../utils/sessions'
 import { mockRequest } from './mockClient'
-import { expireLapsedRequests, refundIfPaid } from './swapRequestActions'
+import { expireLapsedRequests } from './swapRequestActions'
 
 // The session's state changed since the page loaded. Maps to a 409 from the real API.
 export class SessionClosedError extends Error {}
 
-// Releases a one-way credit to the teacher. Exported for a learner's late cancel, which pays the teacher too.
-export function payTeacher(session: Session, partnerId: string | null) {
-  if (session.swapType !== 'one_way') return
-  if (session.teacherId === CURRENT_USER_ID) {
-    mockWallet.credits += 1
-    mockTransactions.unshift({
-      id: `tx-${crypto.randomUUID()}`,
-      createdAt: new Date().toISOString(),
-      type: 'teaching_reward',
-      partnerId,
-      amount: 1,
-      status: 'settled',
-      sessionId: session.id,
-    })
-    return
-  }
-  // The current user paid: the credit leaves escrow for good, and only the mock's own wallet changes.
-  const booking = mockTransactions.find((item) => item.sessionId === session.id && item.status === 'in_escrow')
-  if (!booking) return
-  booking.status = 'settled'
-  mockWallet.escrowCredits -= 1
-}
-
 export const getPartnerId = ({ teacherId, learnerId }: Session) => (teacherId === CURRENT_USER_ID ? learnerId : teacherId)
 
-const refund = (session: Session) => refundIfPaid({ swapType: session.swapType, learnerId: session.learnerId, sessionId: session.id })
-
-// Applies the attendance outcome: both there completes it and pays the teacher; an absent teacher refunds the
-// learner; an absent learner still pays the teacher; nobody there refunds and marks both absent.
+// Applies the attendance outcome. Nothing moves but the record: both there completes it, one missing gives
+// that member a no-show, and nobody there marks both absent.
 function settle(session: Session) {
   const outcome = getExpectedOutcome(session)
   if (outcome === 'completed') {
     session.status = 'completed'
-    payTeacher(session, getPartnerId(session))
-    if (session.teacherId === CURRENT_USER_ID || session.returnSkillId) mockWallet.hoursTaught += 1
-    if (session.learnerId === CURRENT_USER_ID || session.returnSkillId) mockWallet.hoursLearned += 1
     mockCurrentUser.completedSessions += 1
     return
   }
   if (outcome === 'mutual_no_show') {
     session.status = 'mutual_no_show'
-    refund(session)
     return
   }
   session.status = 'no_show_confirmed'
   session.noShow = { absentId: outcome === 'no_show_teacher' ? session.teacherId : session.learnerId }
-  if (outcome === 'no_show_teacher') refund(session)
-  else payTeacher(session, getPartnerId(session))
 }
 
 // Stands in for the provider's leave webhook: anyone still in the room left when the session ended.
@@ -97,7 +66,7 @@ export async function completeSession(sessionId: string): Promise<SessionStatus>
   return session.status
 }
 
-// Raise a concern: the credit stays held and an admin decides from the attendance records.
+// Raise a concern: the outcome stays open and an admin decides from the attendance records.
 export async function raiseConcern(sessionId: string, reason: string): Promise<void> {
   await mockRequest('session-action', null)
   const session = getSession(sessionId, ['awaiting_settlement'])

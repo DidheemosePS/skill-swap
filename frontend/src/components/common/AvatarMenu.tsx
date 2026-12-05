@@ -4,6 +4,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useDismiss } from '../../hooks/useDismiss'
 import Avatar from './Avatar'
 import { useToast } from '../../hooks/useToast'
+import { FLOATING_SURFACE } from './surfaces'
 
 interface AvatarMenuProps {
   name: string
@@ -16,7 +17,7 @@ interface AvatarMenuProps {
 }
 
 const itemClasses =
-  'flex min-h-11 items-center rounded-md px-3 text-sm outline-none transition-colors hover:bg-canvas focus-visible:ring-2 focus-visible:ring-accent'
+  'flex min-h-11 items-center rounded-[8px] px-3 text-sm outline-none transition-colors hover:bg-canvas focus-visible:ring-2 focus-visible:ring-accent'
 // The current page gets the same soft fill as the main links, so these pages are marked too.
 const linkClasses = ({ isActive }: { isActive: boolean }) => `${itemClasses} ${isActive ? 'bg-next-soft font-medium text-ink' : ''}`
 
@@ -28,7 +29,7 @@ export default function AvatarMenu({ name, avatarUrl, profileId, inSidebar = fal
   const triggerRef = useRef<HTMLButtonElement>(null)
   const { pathname } = useLocation()
   // On one of the menu's own pages, the avatar carries the current-page mark, since no main link does.
-  const isOnMenuPage = pathname === '/wallet' || pathname === '/settings' || pathname === `/user/${profileId}`
+  const isOnMenuPage = pathname === '/settings' || pathname === `/user/${profileId}`
   const { signOut } = useAuth()
   const navigate = useNavigate()
   const closeMenu = useCallback(() => setIsOpen(false), [])
@@ -78,12 +79,12 @@ export default function AvatarMenu({ name, avatarUrl, profileId, inSidebar = fal
           aria-label="Account"
           data-popover
           onClick={() => setIsOpen(false)}
-          className={`absolute z-30 w-60 rounded-2xl border border-line bg-surface p-1.5 text-ink shadow-[0_12px_28px_-8px_rgb(27_29_34/0.28)] ${inSidebar ? 'bottom-full left-0 mb-2' : 'right-0 mt-2'}`}
+          className={`absolute z-30 w-60 p-1.5 ${FLOATING_SURFACE} ${inSidebar ? 'bottom-full left-0 mb-2' : 'right-0 mt-2'}`}
         >
           {/* The trigger shows only initials, so the menu says whose account it is. */}
           <div className="flex items-center gap-3 px-3 pt-2 pb-3">
             <Avatar name={name} url={avatarUrl} size="sm" />
-            <p className="min-w-0 truncate font-display font-semibold">{name}</p>
+            <p className="min-w-0 truncate font-medium">{name}</p>
           </div>
           <div className="mb-1 border-t border-line" />
           <NavLink to={`/user/${profileId}`} className={linkClasses}>Public profile</NavLink>

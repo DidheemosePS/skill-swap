@@ -1,13 +1,12 @@
 import { createBrowserRouter, Outlet, RouterProvider } from 'react-router-dom'
 import MessageToasts from './components/chat/MessageToasts'
+import AppNavbar from './components/common/AppNavbar'
 import AuthGate from './components/common/AuthGate'
 import AuthProvider from './context/AuthProvider'
 import ToastProvider from './context/ToastProvider'
-import WalletProvider from './context/WalletProvider'
 import WebSocketProvider from './context/WebSocketProvider'
 import DashboardPage from './pages/DashboardPage'
 import ExplorePage from './pages/ExplorePage'
-import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
 import MessagesPage from './pages/MessagesPage'
 import NotFoundPage from './pages/NotFoundPage'
@@ -15,21 +14,20 @@ import OnboardingPage from './pages/OnboardingPage'
 import SessionsPage from './pages/SessionsPage'
 import SettingsPage from './pages/SettingsPage'
 import UserProfilePage from './pages/UserProfilePage'
-import WalletPage from './pages/WalletPage'
 
 // A data router rather than <BrowserRouter>, because Settings needs useBlocker to warn about
 // unsaved changes. The routes themselves are unchanged.
 const router = createBrowserRouter([
   {
-    // Pathless layout route: adds no URL segment. Auth wraps everything (the landing needs it to
-    // redirect members home), while the gate and wallet wrap only the app, so the landing stays public.
+    // Pathless layout route: adds no URL segment. Auth wraps everything, while the gate wraps only the
+    // signed-in pages, so /login and the 404 stay public. The landing page at "/" is not part of this app:
+    // it is the static index.html (built on the design kit), and the server sends every other path here.
     element: (
       <AuthProvider>
         <Outlet />
       </AuthProvider>
     ),
     children: [
-      { path: '/', element: <LandingPage /> },
       // The sign-in route. AuthGate sends signed-out visitors here with the URL they wanted,
       // and the page sends signed-in visitors straight on, so it never shows a member the form.
       { path: '/login', element: <LoginPage /> },
@@ -39,28 +37,37 @@ const router = createBrowserRouter([
       {
         element: (
           <AuthGate>
-            <WalletProvider>
-              <Outlet />
-              <MessageToasts />
-            </WalletProvider>
+            <Outlet />
+            <MessageToasts />
           </AuthGate>
         ),
         children: [
           { path: '/onboarding', element: <OnboardingPage /> },
-          { path: '/dashboard', element: <DashboardPage /> },
-          { path: '/explore', element: <ExplorePage /> },
-          { path: '/user/:id', element: <UserProfilePage /> },
-          { path: '/messages', element: <MessagesPage /> },
-          { path: '/sessions', element: <SessionsPage /> },
-          { path: '/wallet', element: <WalletPage /> },
-          { path: '/settings', element: <SettingsPage /> },
+          {
+            // The nav is drawn once for every page that has it, so moving between them keeps it (and its
+            // unread count) on screen instead of rebuilding it and refetching the count on each page.
+            element: (
+              <>
+                <AppNavbar />
+                <Outlet />
+              </>
+            ),
+            children: [
+              { path: '/dashboard', element: <DashboardPage /> },
+              { path: '/explore', element: <ExplorePage /> },
+              { path: '/user/:id', element: <UserProfilePage /> },
+              { path: '/messages', element: <MessagesPage /> },
+              { path: '/sessions', element: <SessionsPage /> },
+              { path: '/settings', element: <SettingsPage /> },
+            ],
+          },
         ],
       },
     ],
   },
 ])
 
-// WebSocketProvider stays outermost because WalletProvider listens to its chat events. Toasts wrap the router,
+// WebSocketProvider stays outermost because pages listen to its chat events. Toasts wrap the router,
 // so a failure still shows after the page that raised it navigates away.
 export default function App() {
   return (

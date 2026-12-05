@@ -23,7 +23,7 @@ export function getPendingRequest(peerId: string): SwapRequest | null {
   return message?.kind === 'swap_request' ? message.swapRequest : null
 }
 
-// Who sent it. A credit is held only on requests the member sent.
+// Who sent it, so the dashboard knows whose turn it is.
 export function getPendingRequestFrom(peerId: string): 'me' | 'them' | null {
   const request = getPendingRequest(peerId)
   if (!request) return null

@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import ChatBox from '../components/chat/ChatBox'
 import ConversationList from '../components/chat/ConversationList'
-import ConversationSearch from '../components/chat/ConversationSearch'
+import { ConversationFilters, ConversationSearchField } from '../components/chat/ConversationSearch'
 import { matchesFilter, matchesSearch, needsReply as isNeedsReply } from '../components/chat/conversationGroups'
 import type { InboxFilter } from '../components/chat/conversationGroups'
 import MessagesGuide from '../components/chat/MessagesGuide'
-import AppNavbar from '../components/common/AppNavbar'
 import { getButtonClasses } from '../components/common/buttonStyles'
 import EmptyState from '../components/common/EmptyState'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -26,7 +25,7 @@ export default function MessagesPage() {
   const [searchParams] = useSearchParams()
   const locationState = useLocation().state as MessagesLocationState | null
 
-  // New previews and unread counts come from the server. WalletProvider reloads the balance itself.
+  // New previews and unread counts come from the server.
   useChatEvents(conversations.retry)
 
   const list = conversations.data
@@ -52,6 +51,7 @@ export default function MessagesPage() {
   const keepsOpen = (id: string) => id === selectedId && filter === 'needs'
   const shown = list && list.filter((item) => matchesSearch(item, query) && (keepsOpen(item.id) || matchesFilter(item, filter, now)))
   const needsCount = needsReply.length
+  const bookedCount = list?.filter((item) => matchesFilter(item, 'booked', now)).length ?? 0
   const unreadCount = list?.reduce((sum, item) => sum + item.unreadCount, 0) ?? 0
   // A ?peer= link waits on the list to find its thread, so it reads as loading rather than "select one".
   const isOpeningThread = selectedId !== null || (peerId !== null && list === null)
@@ -60,41 +60,43 @@ export default function MessagesPage() {
   return (
     <>
       <title>Messages · Skill Swap</title>
-      <AppNavbar />
-      {/* Phones get the full-screen chat; from md the list and thread sit in the same centred column and side
-          margins as every other page, framed as one bordered panel (padding counts inside the fixed height). */}
-      <main id="main" tabIndex={-1} className={`outline-none grid ${hidesTabs ? 'h-[calc(100dvh-4rem)]' : 'h-[calc(100dvh-8.0625rem-env(safe-area-inset-bottom))]'} md:mx-auto md:h-[calc(100dvh-4rem)] md:w-full md:max-w-page md:px-6 md:py-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)] lg:px-10`}>
-        {/* On small screens the list and the thread take turns filling the page. */}
-        <section aria-label="Conversations" className={`min-h-0 overflow-y-auto bg-surface md:rounded-2xl md:border md:border-line lg:block lg:rounded-r-none ${selectedId ? 'hidden' : 'block'}`}>
-          {/* The thread's own heading is the h1 when one is open; the list keeps an h2 on large screens. */}
-          <div className="px-4 pt-5 pb-3">
-            {/* One h1 per view: the thread header owns it when a conversation is open. */}
-            {/* The same title size as every other page; only the level changes when a thread owns the h1. */}
-            {selected ? <h2 className="text-3xl font-semibold text-ink sm:text-4xl">Messages</h2> : <h1 className="text-3xl font-semibold text-ink sm:text-4xl">Messages</h1>}
-          </div>
-          {/* The list comes first in the page, so keyboard users can jump straight to the open thread. */}
-          {selected && (
-            <a href="#thread" className="sr-only rounded px-4 text-sm font-semibold text-accent-strong outline-none focus:not-sr-only focus:inline-flex focus:min-h-11 focus:items-center focus-visible:ring-2 focus-visible:ring-accent">
-              Skip to conversation with {selected.peer.name}
-            </a>
-          )}
-          <ConversationSearch query={query} onQuery={setQuery} filter={filter} onFilter={setFilter} needsCount={needsCount} unreadCount={unreadCount} />
-          <ConversationList
-            conversations={shown}
-            status={conversations.status}
-            onRetry={conversations.retry}
-            selectedId={selectedId}
-            isFiltered={isFiltered}
-            onClearFilter={() => {
-              setQuery('')
-              setFilter('all')
-            }}
-            query={query}
-          />
-        </section>
+      {/* Messages on the page's own gutter (the nav's lines), full height under the nav: the list (search, then the views as underlined tabs) beside the open
+          thread, parted by hairlines only. The landing page draws this same screen. It fills the screen under the bar (73px: 72 plus its hairline),
+          less the phone's bottom tabs while they show. */}
+      <main id="main" tabIndex={-1} className={`page-x flex flex-col outline-none lg:h-[calc(100dvh-73px)] ${hidesTabs ? 'h-[calc(100dvh-73px)]' : 'h-[calc(100dvh-73px-4rem-env(safe-area-inset-bottom))]'}`}>
+        {/* No visible title: the nav marks the page and the views carry the counts. The heading stays for screen
+            readers; the thread header owns the h1 when a conversation is open. */}
+        {selected ? <h2 className="sr-only">Messages</h2> : <h1 className="sr-only">Messages</h1>}
+        {/* The list comes first in the page, so keyboard users can jump straight to the open thread. */}
+        {selected && (
+          <a href="#thread" className="sr-only rounded px-4 text-sm font-semibold text-accent-strong outline-none focus:not-sr-only focus:inline-flex focus:min-h-11 focus:items-center focus-visible:ring-2 focus-visible:ring-accent">
+            Skip to conversation with {selected.peer.name}
+          </a>
+        )}
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
+            {/* On small screens the list and the thread take turns filling the window. */}
+            <section aria-label="Conversations" className={`min-h-0 flex-col border-line lg:flex lg:border-r ${selectedId ? 'hidden' : 'flex'}`}>
+              <div className="pt-3 lg:pr-4"><ConversationSearchField query={query} onQuery={setQuery} /></div>
+              <ConversationFilters filter={filter} onFilter={setFilter} counts={{ all: list?.length ?? 0, needs: needsCount, booked: bookedCount, unread: unreadCount }} />
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <ConversationList
+                  conversations={shown}
+                  status={conversations.status}
+                  onRetry={conversations.retry}
+                  selectedId={selectedId}
+                  isFiltered={isFiltered}
+                  onClearFilter={() => {
+                    setQuery('')
+                    setFilter('all')
+                  }}
+                  query={query}
+                />
+              </div>
+            </section>
 
         {/* min-w-0 lets the grid track shrink, so a long headline truncates instead of widening the page. */}
-        <section id="thread" tabIndex={-1} aria-label="Chat" className={`min-h-0 min-w-0 flex-col outline-none md:overflow-hidden md:rounded-2xl md:border md:border-line lg:flex lg:rounded-l-none lg:border-l-0 ${selectedId ? 'flex' : 'hidden'}`}>
+        <section id="thread" tabIndex={-1} aria-label="Chat" className={`min-h-0 min-w-0 flex-col overflow-hidden outline-none lg:flex ${selectedId ? 'flex' : 'hidden'}`}>
           {socketStatus === 'disconnected' && (
             <p role="status" className="bg-danger-soft px-4 py-2 text-sm text-danger">Reconnecting. New messages may be delayed.</p>
           )}
@@ -126,6 +128,8 @@ export default function MessagesPage() {
             {!isOpeningThread && <MessagesGuide />}
           </div>
         </section>
+          </div>
+        </div>
       </main>
     </>
   )

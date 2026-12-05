@@ -1,30 +1,27 @@
 import MessagesGuide from '../chat/MessagesGuide'
 import Navbar from './Navbar'
-import { DashboardSkeleton, ExploreSkeleton, ConversationRowsSkeleton, ProfileSkeleton, SessionsSkeleton, SettingsBodySkeleton, WalletSkeleton } from './pageSkeletons'
+import { DashboardSkeleton, ExploreSkeleton, ConversationRowsSkeleton, ProfileSkeleton, SessionsSkeleton, SettingsBodySkeleton } from './pageSkeletons'
 import Skeleton from './Skeleton'
-import { PageTitle, ToggleLabels } from './skeletons'
+import { PageTitle } from './skeletons'
 
-const MAIN = 'mx-auto max-w-page px-4 py-6 sm:px-6 sm:py-8 lg:px-10'
+const MAIN = 'page-x py-6 sm:py-8'
 
 // What a page looks like while it waits for data, drawn with the same pieces the page itself uses.
 function Body({ pathname }: { pathname: string }) {
   if (pathname.startsWith('/explore')) return <main className={MAIN}><PageTitle>Explore</PageTitle><ExploreSkeleton /></main>
   if (pathname.startsWith('/sessions')) return <main className={MAIN}><PageTitle>Sessions</PageTitle><SessionsSkeleton /></main>
-  if (pathname.startsWith('/wallet')) return <main className={MAIN}><PageTitle>Wallet</PageTitle><WalletSkeleton /></main>
   if (pathname.startsWith('/settings')) return <main className={MAIN}><PageTitle>Settings</PageTitle><div className="mt-6"><SettingsBodySkeleton /></div></main>
   if (pathname.startsWith('/user/')) return <main className={MAIN}><ProfileSkeleton /></main>
   if (pathname.startsWith('/messages')) {
+    // The same panel the page draws, so nothing jumps when the list arrives.
     return (
-      <main className="grid h-[calc(100dvh-8.0625rem)] md:mx-auto md:h-[calc(100dvh-4rem)] md:w-full md:max-w-page md:px-6 md:py-6 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)] lg:px-10">
-        <div className="bg-surface md:rounded-2xl md:border md:border-line lg:rounded-r-none">
-          <p aria-hidden="true" className="px-4 pt-5 pb-3 font-display text-3xl font-semibold text-ink sm:text-4xl">Messages</p>
-          <div aria-hidden="true" className="space-y-3 px-4 pb-2">
-            <div className="flex min-h-11 items-center rounded-xl border border-line px-3 text-sm text-muted">Search people, skills or messages</div>
-            <ToggleLabels labels={['All', 'Unread', 'Your turn']} />
+      <main className="page-x flex h-[calc(100dvh-73px-4rem)] flex-col lg:h-[calc(100dvh-73px)]">
+        <div className="flex min-h-0 flex-1 flex-col">
+          <div className="grid min-h-0 flex-1 lg:grid-cols-[minmax(20rem,24rem)_minmax(0,1fr)]">
+            <div className="border-line lg:border-r"><ConversationRowsSkeleton /></div>
+            <div className="hidden lg:block"><MessagesGuide /></div>
           </div>
-          <ConversationRowsSkeleton />
         </div>
-        <div className="hidden overflow-hidden lg:block lg:rounded-r-2xl lg:border lg:border-l-0 lg:border-line"><MessagesGuide /></div>
       </main>
     )
   }
@@ -39,13 +36,13 @@ export default function RouteSkeleton({ pathname }: { pathname: string }) {
       <main role="status" aria-label="Loading" className="mx-auto max-w-2xl space-y-4 px-4 py-12">
         <Skeleton className="h-8 w-64" />
         <Skeleton className="h-4 w-80 max-w-full" />
-        <Skeleton className="mt-6 h-56 rounded-2xl" />
+        <Skeleton className="mt-6 h-56 rounded-[14px]" />
       </main>
     )
   }
   return (
     <div role="status" aria-label="Loading">
-      <Navbar placeholder credits={null} heldCredits={null} counts={{ messages: 0 }} name="" avatarUrl={null} profileId="" />
+      <Navbar placeholder counts={{ messages: 0 }} name="" avatarUrl={null} profileId="" />
       <Body pathname={pathname} />
     </div>
   )

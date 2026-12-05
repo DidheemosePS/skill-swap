@@ -30,12 +30,11 @@ export default function RequestHistoryLine({ request, peerName, timeLabel }: Req
     : request.status === 'cancelled' && request.lastProposedBy === request.requesterId && !request.confirmedStartsAt
       ? 'withdrawn'
       : OUTCOMES[request.status]
-  const paidBack = request.status !== 'pending' && request.status !== 'confirmed' && !request.hasAlternatives && request.swapType === 'one_way' && request.learnerId === myId
 
   return (
     <p data-request-id={request.id} className="mx-auto w-fit max-w-full rounded-full border border-line bg-surface px-3 py-1 text-center text-xs text-pretty text-muted">
       {who} sent a {requestNoun(request.swapType)} · {outcome}
-      {paidBack && ' · credit returned'} · <span className="figures">{timeLabel}</span>
+      {' · '}<span className="figures">{timeLabel}</span>
     </p>
   )
 }

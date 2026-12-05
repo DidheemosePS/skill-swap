@@ -14,7 +14,7 @@ export default function MessageBubble({ message, isMine, timeLabel, status }: Me
   return (
     <div className={`flex flex-col ${isMine ? 'items-end' : 'items-start'}`}>
       <p
-        className={`max-w-[85%] rounded-xl px-4 py-2 text-sm whitespace-pre-wrap [overflow-wrap:anywhere] sm:max-w-md ${isMine ? 'bg-next text-white' : 'bg-card'}`}
+        className={`max-w-[85%] rounded-[14px] px-4 py-2.5 text-[15px] whitespace-pre-wrap [overflow-wrap:anywhere] sm:max-w-md ${isMine ? 'bg-next text-white' : 'bg-ink/[0.055] text-ink'}`}
       >
         {message.body}
       </p>

@@ -8,6 +8,7 @@ import {
   MAX_SKILL_NAME_LENGTH,
   skillNameKey,
 } from '../../utils/skills'
+import { FLOATING_SURFACE } from './surfaces'
 
 interface SkillComboboxProps {
   label: string
@@ -86,6 +87,12 @@ export default function SkillCombobox({ label, placeholder, skills, blocked, add
       <label htmlFor={`${baseId}-input`} className="text-sm font-medium">
         {label}
       </label>
+      {/* The app's search field (grey, with a magnifier), as on Messages and Explore. */}
+      <div className="relative mt-2">
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <circle cx="9" cy="9" r="6" />
+        <path d="m14 14 4 4" />
+      </svg>
       <input
         id={`${baseId}-input`}
         role="combobox"
@@ -106,14 +113,15 @@ export default function SkillCombobox({ label, placeholder, skills, blocked, add
         onClick={() => setIsOpen(true)}
         onBlur={() => setIsOpen(false)}
         onKeyDown={handleKeyDown}
-        className="mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/25 sm:text-sm"
+        className="h-12 w-full rounded-[10px] bg-ink/[0.045] pr-3 pl-10 text-base outline-none transition-colors duration-180 ease-kit placeholder:text-muted hover:bg-ink/[0.065] focus:ring-2 focus:ring-accent"
       />
+      </div>
       <ul
         id={`${baseId}-list`}
         role="listbox"
         aria-label={label}
         hidden={!isOpen}
-        className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-lg border border-line bg-surface p-1 shadow-lg"
+        className={`absolute z-10 mt-1 max-h-60 w-full overflow-y-auto p-1 ${FLOATING_SURFACE}`}
       >
         {matches.map((skill) => {
           const reason = blocked.get(skill.id)
@@ -127,7 +135,7 @@ export default function SkillCombobox({ label, placeholder, skills, blocked, add
               // Keeps focus in the input, otherwise blur would close the list before the click lands.
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => !reason && select(skill)}
-              className={`flex min-h-10 items-center justify-between gap-3 rounded-md px-3 py-2 text-sm ${reason ? 'cursor-not-allowed text-muted' : 'cursor-pointer hover:bg-canvas'} ${skill === active ? 'bg-accent-soft text-accent-strong' : ''}`}
+              className={`flex min-h-10 items-center justify-between gap-3 rounded-[8px] px-3 py-2 text-sm ${reason ? 'cursor-not-allowed text-muted' : 'cursor-pointer hover:bg-canvas'} ${skill === active ? 'bg-accent-soft text-accent-strong' : ''}`}
             >
               <span className="min-w-0 [overflow-wrap:anywhere]">{skill.name}</span>
               <span className="text-xs text-muted">{reason ?? skill.category}</span>
@@ -141,7 +149,7 @@ export default function SkillCombobox({ label, placeholder, skills, blocked, add
             aria-selected={customSkill === active}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => select(customSkill)}
-            className={`flex min-h-10 cursor-pointer items-center rounded-md px-3 py-2 text-sm font-medium [overflow-wrap:anywhere] hover:bg-canvas ${customSkill === active ? 'bg-accent-soft text-accent-strong' : ''}`}
+            className={`flex min-h-10 cursor-pointer items-center rounded-[8px] px-3 py-2 text-sm font-medium [overflow-wrap:anywhere] hover:bg-canvas ${customSkill === active ? 'bg-accent-soft text-accent-strong' : ''}`}
           >
             Add custom skill: '{customSkill.name}'
           </li>

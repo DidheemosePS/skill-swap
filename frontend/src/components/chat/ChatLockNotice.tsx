@@ -30,7 +30,7 @@ export default function ChatLockNotice({ access, peer, closedByMe, onRequest, is
 
   // The same card as every other "not yet" state, sitting where the composer will be once chat opens.
   return (
-    <div className="border-t border-line p-3 sm:p-4">
+    <div className="border-t border-line py-3 sm:py-4 lg:pl-6">
       <StateCard
         role="status"
         visual={<EmptyMark icon="lock" />}

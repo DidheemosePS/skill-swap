@@ -54,7 +54,7 @@ export function useOnboardingForm() {
       // Update the member first: AuthGate sends onboarded members away from /onboarding, and must
       // already see the change when the dashboard loads.
       updateUser({ isOnboarded: true })
-      // A new member gets the short credits tour on their first dashboard visit.
+      // A new member gets the short welcome tour on their first dashboard visit.
       queueWelcomeTour()
       navigate('/dashboard', { replace: true })
     } catch {

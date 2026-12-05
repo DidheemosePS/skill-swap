@@ -26,7 +26,6 @@ export default function ReviewCard({ review }: ReviewCardProps) {
             {[1, 2, 3, 4, 5].map((star) => <StarIcon key={star} className={`size-3.5 ${star <= review.rating ? 'text-star' : 'text-line'}`} />)}
           </span>
           <span className="figures">{formatDate(review.createdAt)}</span>
-          <span>Verified session</span>
         </p>
         <p className="mt-2 text-sm">{review.comment}</p>
       </div>

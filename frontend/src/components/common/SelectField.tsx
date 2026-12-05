@@ -1,3 +1,4 @@
+import { FIELD } from './surfaces'
 interface SelectFieldProps<T extends string> {
   label: string
   value: T
@@ -12,7 +13,7 @@ export default function SelectField<T extends string>({ label, value, options, o
       <select
         value={value}
         onChange={(event) => onChange(event.target.value as T)}
-        className="mt-2 min-h-11 w-full cursor-pointer rounded-lg border border-line bg-surface px-3 text-base font-normal outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 sm:text-sm"
+        className={`mt-2 min-h-11 w-full cursor-pointer px-3 text-base font-normal sm:text-sm ${FIELD}`}
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

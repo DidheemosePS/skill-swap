@@ -11,11 +11,11 @@ interface AvailabilityGridProps {
 
 type CellState = 'both' | 'theirs' | 'yours' | 'none'
 
-// Three states that differ in shape as well as colour: near-black with a white dot where both
-// are free, solid grey where only they are, a dashed grey outline where only the viewer is.
+// Three states that differ in shape as well as colour: magenta with a white dot where both are free
+// (the bookable ones), solid mint where only they are, a dashed grey outline where only the viewer is.
 const CELL: Record<CellState, string> = {
-  both: 'bg-next',
-  theirs: 'bg-muted/45',
+  both: 'bg-accent',
+  theirs: 'bg-mint',
   yours: 'outline-[1.5px] outline-dashed -outline-offset-2 outline-muted',
   none: 'bg-next-soft',
 }
@@ -68,8 +68,9 @@ export default function AvailabilityGrid({ availability, overlay, onPick }: Avai
           row.kind === 'gap' ? (
             <tr key={`gap-${row.from}`}>
               {/* The range would overflow the hour column, so it reads inside the band: "12:00–18:00 · Neither free". */}
-              <th scope="row" className="sr-only">{row.from === row.to ? clock(row.from) : `${clock(row.from)} to ${clock(row.to + 1)}`}</th>
-              <td colSpan={8} className="h-6 rounded border border-dashed border-line text-center text-xs text-muted">
+              {/* The row header keeps the hour column (its text is for screen readers), so the band spans just the 7 days. */}
+              <th scope="row"><span className="sr-only">{row.from === row.to ? clock(row.from) : `${clock(row.from)} to ${clock(row.to + 1)}`}</span></th>
+              <td colSpan={7} className="h-6 rounded border border-dashed border-line text-center text-xs text-muted">
                 <span className="figures">{row.from === row.to ? clock(row.from) : `${clock(row.from)}–${clock(row.to + 1)}`}</span> · {overlay ? 'Neither free' : 'Not available'}
               </td>
             </tr>

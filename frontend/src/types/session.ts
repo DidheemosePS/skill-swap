@@ -4,15 +4,15 @@ import type { User } from './user'
 export type SessionStatus =
   | 'pending'
   | 'confirmed'
-  // The scheduled end has passed. The attendance records already say how it went; the credit moves 24 hours
+  // The scheduled end has passed. The attendance records already say how it went; the outcome is final 24 hours
   // after the end, or at once when both members confirm.
   | 'awaiting_settlement'
   | 'completed'
-  // A member raised a concern during the 24-hour window; the credit stays held until an admin decides.
+  // A member raised a concern during the 24-hour window; the outcome stays open until an admin decides.
   | 'disputed'
   // One member never joined, by the attendance records or an admin's ruling.
   | 'no_show_confirmed'
-  // Neither member joined: any credit goes back to the learner and both are marked absent.
+  // Neither member joined: both are marked absent.
   | 'mutual_no_show'
   | 'cancelled'
 
@@ -56,7 +56,7 @@ export interface Session {
   // Set with no_show_confirmed: who wasn't there.
   noShow?: { absentId: string }
   dispute?: SessionDispute
-  // late: called off after the 2-hour cutoff, which moves the credit and counts as an absence.
+  // late: called off after the 2-hour cutoff, which counts as an absence on the canceller's record.
   cancellation?: { cancelledBy: string; reason: string; cancelledAt: string; late: boolean }
 }
 

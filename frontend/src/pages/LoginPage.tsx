@@ -1,5 +1,5 @@
 import { Navigate, useLocation, useSearchParams } from 'react-router-dom'
-import BrandMark from '../components/common/BrandMark'
+import BrandBar from '../components/common/BrandBar'
 import SignInPanel from '../components/common/SignInPanel'
 import Skeleton from '../components/common/Skeleton'
 import { useAuth } from '../hooks/useAuth'
@@ -8,20 +8,20 @@ import { useAuth } from '../hooks/useAuth'
 // sees a login form flash before their redirect — the swap is skeleton to app.
 function LoginSkeleton() {
   return (
-    <main className="relative flex min-h-dvh flex-col justify-center px-4 py-20 sm:px-8">
-      <div className="absolute top-6 left-4 sm:left-8">
-        <BrandMark />
-      </div>
+    <>
+    <BrandBar />
+    <main className="flex min-h-[calc(100dvh-73px)] flex-col justify-center px-4 py-16 sm:px-8">
       <div className="mx-auto w-full max-w-sm">
         <Skeleton className="h-10 w-16" />
         <Skeleton className="mt-6 h-9 w-56" />
         <Skeleton className="mt-3 h-5 w-72" />
         <div className="mt-8 flex flex-col gap-3">
-          <Skeleton className="h-12 w-full rounded-xl" />
-          <Skeleton className="h-12 w-full rounded-xl" />
+          <Skeleton className="h-12 w-full rounded-[8px]" />
+          <Skeleton className="h-12 w-full rounded-[8px]" />
         </div>
       </div>
     </main>
+    </>
   )
 }
 

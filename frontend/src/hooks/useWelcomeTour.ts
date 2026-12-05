@@ -27,8 +27,6 @@ export function useWelcomeTour() {
   const [isOpen, setIsOpen] = useState(() => read() === 'pending')
   return {
     isOpen,
-    // Replay from the Wallet page.
-    open: () => setIsOpen(true),
     close: () => {
       write('done')
       setIsOpen(false)

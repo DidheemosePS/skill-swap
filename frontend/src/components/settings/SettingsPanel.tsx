@@ -9,18 +9,17 @@ interface SettingsPanelProps {
   children: ReactNode
 }
 
-// The card every settings group sits in, built like the dashboard panels: a header row, then the controls.
+// One settings group as a row of the settings page: what it is on the left (title, one hint, an optional link), the
+// controls on the right, a hairline under it. No card, so the page reads like the app's other lists.
 export default function SettingsPanel({ id, title, hint, aside, children }: SettingsPanelProps) {
   return (
-    <section aria-labelledby={id} className="rounded-xl border border-line bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line px-4 py-3 sm:px-5">
-        <div>
-          <h2 id={id} className="text-base font-medium text-ink">{title}</h2>
-          {hint && <p className="text-sm text-muted">{hint}</p>}
-        </div>
-        {aside}
+    <section aria-labelledby={id} className="grid gap-x-10 gap-y-4 border-b border-line py-7 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <div>
+        <h2 id={id} className="text-[15px] font-medium text-ink">{title}</h2>
+        {hint && <p className="mt-1 text-[13px] text-pretty text-muted">{hint}</p>}
+        {aside && <div className="mt-2">{aside}</div>}
       </div>
-      <div className="px-4 py-5 sm:px-5">{children}</div>
+      <div className="min-w-0 max-w-[44rem]">{children}</div>
     </section>
   )
 }

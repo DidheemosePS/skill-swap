@@ -10,14 +10,11 @@ import Modal from '../common/Modal'
 import NoteField from '../common/NoteField'
 import SelectField from '../common/SelectField'
 import BookingSummary from './BookingSummary'
-import { OutOfCreditsNotice } from './CreditCostSummary'
 import SlotAvailability from './SlotAvailability'
 import { useToast } from '../../hooks/useToast'
 
 interface SwapRequestModalProps {
   offer: SwapOffer
-  // Null when the wallet hasn't loaded; the server still rejects a request without credit.
-  credits: number | null
   // An already-booked session with this peer, so booking again is a deliberate choice.
   existingSessionAt?: string | null
   // Weekly hours both members keep free, in the viewer's timezone, marked on the matching time chips.
@@ -37,7 +34,7 @@ const toOptions = (skills: UserSkill[], ids: string[]) =>
     label: skills.find(({ skill }) => skill.id === id)?.skill.name ?? id,
   }))
 
-export default function SwapRequestModal({ offer, credits, existingSessionAt = null, sharedSlots = [], initialSlot = null, onClose, onSent }: SwapRequestModalProps) {
+export default function SwapRequestModal({ offer, existingSessionAt = null, sharedSlots = [], initialSlot = null, onClose, onSent }: SwapRequestModalProps) {
   const navigate = useNavigate()
   const { peer } = offer
   const firstName = peer.name.split(' ')[0]
@@ -59,7 +56,7 @@ export default function SwapRequestModal({ offer, credits, existingSessionAt = n
     if (match) setSelected([match.startsAt])
   }
 
-  const isOutOfCredits = offer.creditCost === 1 && credits === 0
+  const isOneWay = offer.swapType === 'one_way'
   const skillName = toOptions(peer.teachSkills, [skillId])[0].label
   const returnSkillName = returnSkillId ? toOptions(peer.learnSkills, [returnSkillId])[0].label : null
 
@@ -97,36 +94,30 @@ export default function SwapRequestModal({ offer, credits, existingSessionAt = n
     }
   }
 
-  const footer = isOutOfCredits ? (
-    <Button variant="secondary" onClick={onClose}>Close</Button>
-  ) : (
+  const footer = (
     <>
       {/* Says why Send is unavailable, since a disabled button can't explain itself. */}
       {selected.length === 0 && <p id={hintId} className="order-last text-center text-xs text-muted sm:order-first sm:mr-auto sm:text-left">Pick a time to send.</p>}
       {/* On phones the stacked footer puts the send action first, within thumb reach; from sm it sits last. */}
       <Button variant="secondary" onClick={onClose} disabled={isSubmitting} className="order-2 sm:order-none">Cancel</Button>
       <Button className="order-1 sm:order-none" onClick={submit} disabled={selected.length === 0} isLoading={isSubmitting} aria-describedby={selected.length === 0 ? hintId : undefined}>
-        {isSubmitting ? 'Sending…' : offer.creditCost === 1 ? 'Send request (1 credit)' : 'Send request'}
+        {isSubmitting ? 'Sending…' : 'Send request'}
       </Button>
     </>
   )
 
   return (
-    <Modal title={offer.creditCost === 1 ? `Request a session with ${firstName}` : `Request a swap with ${firstName}`} onClose={onClose} isLocked={isSubmitting} footer={footer}>
-      {isOutOfCredits ? (
-        <OutOfCreditsNotice onClose={onClose} />
-      ) : (
-        <>
+    <Modal title={isOneWay ? `Request a session with ${firstName}` : `Request a swap with ${firstName}`} onClose={onClose} isLocked={isSubmitting} footer={footer}>
+      <>
           {/* Proposing several times can read as booking several sessions, so the outcome is said up front. */}
           <p className="mt-2 text-sm text-pretty text-muted">
-            Propose up to {MAX_PROPOSED_SLOTS} times and {firstName} picks one: one session{offer.creditCost === 1 ? ', one credit' : ', free'}. Chat opens once a time is agreed.
+            Propose up to {MAX_PROPOSED_SLOTS} times and {firstName} picks one: one session, free. Chat opens once a time is agreed.
           </p>
           <BookingSummary
             peer={peer}
             skillName={skillName}
             returnSkillName={returnSkillName}
-            isCredit={offer.creditCost === 1}
-            credits={credits}
+            isOneWay={isOneWay}
             existingSessionAt={existingSessionAt}
           />
           {offer.teachesYou.length > 1 && (
@@ -175,8 +166,7 @@ export default function SwapRequestModal({ offer, credits, existingSessionAt = n
               + Add a note
             </button>
           )}
-        </>
-      )}
+      </>
     </Modal>
   )
 }

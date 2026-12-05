@@ -87,7 +87,7 @@ export default function PinnedRequestNote({ request, sentAt, settling, peerName,
   if (isYourMove) {
     return (
       <>
-        <PlumNote id={request.id} label={label} headline={deal.headline} sub={deal.creditLine} pair={<SwapPair me={me} partner={{ name: peerName, avatarUrl: peerAvatarUrl }} size="md" ringClass="ring-next" />}>
+        <PlumNote id={request.id} label={label} headline={deal.headline} sub={deal.dealLine} pair={<SwapPair me={me} partner={{ name: peerName, avatarUrl: peerAvatarUrl }} size="md" ringClass="ring-next" />}>
           {body}
         </PlumNote>
         {settlingNote}
@@ -98,7 +98,7 @@ export default function PinnedRequestNote({ request, sentAt, settling, peerName,
   // Nothing to do right now: one paper row with the essentials, the rest behind Details.
   return (
     <>
-      <section data-request-id={request.id} aria-label={`${label}: ${deal.headline}`} className="rounded-2xl border border-line bg-card px-4 py-2">
+      <section data-request-id={request.id} aria-label={`${label}: ${deal.headline}`} className="rounded-[14px] border border-line bg-card px-4 py-2">
         <div className="flex flex-wrap items-center justify-between gap-x-4">
           <p className="min-w-0 py-1 text-sm">
             <span className="text-xs font-semibold text-muted">{label}</span>
@@ -114,7 +114,7 @@ export default function PinnedRequestNote({ request, sentAt, settling, peerName,
         </div>
         {isOpen && (
           <div className="mt-1 mb-2 border-t border-line pt-3 text-sm">
-            <p className="mb-3 text-muted">{deal.creditLine}</p>
+            <p className="figures mb-3 text-muted">{deal.dealLine}</p>
             {body}
           </div>
         )}

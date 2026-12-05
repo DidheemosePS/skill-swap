@@ -1,5 +1,5 @@
 import { requestNoun } from '../utils/chat'
-import { CURRENT_USER_ID, mockConversations, mockMessages, mockSessions, mockSlotHolds, mockTransactions, mockWallet } from '../data/mockData'
+import { CURRENT_USER_ID, mockConversations, mockMessages, mockSessions, mockSlotHolds } from '../data/mockData'
 import type { Message, SwapRequest, SwapRequestMessage } from '../types'
 import { getCustomSlotError, getHoldExpiry } from '../utils/timeSlots'
 import { emitChatEvent } from './chatSocket'
@@ -31,28 +31,7 @@ export function publish(message: SwapRequestMessage, preview: string): Message {
   return snapshot
 }
 
-// Only the member who paid gets money back; the mock only tracks the current user's wallet.
-export function refundIfPaid({ swapType, learnerId, sessionId }: Pick<SwapRequest, 'swapType' | 'learnerId' | 'sessionId'>) {
-  if (swapType !== 'one_way' || learnerId !== CURRENT_USER_ID) return
-  const booking = mockTransactions.find(
-    (item) => item.sessionId === sessionId && item.type === 'session_booking' && item.status === 'in_escrow',
-  )
-  if (!booking) return
-  booking.status = 'settled'
-  mockWallet.credits += 1
-  mockWallet.escrowCredits -= 1
-  mockTransactions.unshift({
-    id: `tx-${crypto.randomUUID()}`,
-    createdAt: new Date().toISOString(),
-    type: 'escrow_refund',
-    partnerId: booking.partnerId,
-    amount: 1,
-    status: 'settled',
-    sessionId,
-  })
-}
-
-// The shared ending for decline, cancel and expiry: every time opens up and any credit returns.
+// The shared ending for decline, cancel and expiry: every time opens up.
 export function closeRequest(message: SwapRequestMessage, status: 'declined' | 'cancelled' | 'expired', preview: string): Message {
   const { swapRequest } = message
   swapRequest.status = status
@@ -60,7 +39,6 @@ export function closeRequest(message: SwapRequestMessage, status: 'declined' | '
   releaseRequestHolds(swapRequest.id)
   const session = mockSessions.find((item) => item.id === swapRequest.sessionId)
   if (session) session.status = 'cancelled'
-  refundIfPaid(swapRequest)
   return publish(message, preview)
 }
 

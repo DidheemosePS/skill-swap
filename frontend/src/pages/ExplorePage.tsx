@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 import MemberBoard from '../components/cards/MemberBoard'
-import AppNavbar from '../components/common/AppNavbar'
 import Button from '../components/common/Button'
 import ExploreFilterPanel from '../components/common/ExploreFilterPanel'
 import ExploreToolbar from '../components/common/ExploreToolbar'
@@ -28,14 +27,13 @@ export default function ExplorePage() {
   return (
     <>
       <title>Explore · Skill Swap</title>
-      <AppNavbar />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-page px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-10">
-        <h1 className="text-3xl font-semibold text-ink sm:text-4xl">Explore</h1>
-        <p className="mt-1 text-sm text-muted">Find someone to swap with.</p>
+      <main id="main" tabIndex={-1} className="page-x py-6 outline-none sm:py-8">
+        {/* No visible title: the nav names the page, and the search says what it's for. */}
+        <h1 className="sr-only">Explore</h1>
 
-        <div role="search" className="mt-5">
+        <div role="search">
           <label htmlFor="explore-skill" className="sr-only">Search by skill</label>
-          <div className="flex min-h-11 items-center gap-2.5 rounded-lg border border-line bg-surface px-3.5 transition-colors hover:border-muted focus-within:ring-2 focus-within:ring-accent">
+          <div className="flex h-13 items-center gap-3 rounded-[10px] bg-ink/[0.045] px-4 transition-colors hover:bg-ink/[0.065] focus-within:ring-2 focus-within:ring-accent">
             <svg aria-hidden="true" viewBox="0 0 20 20" className="size-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
               <circle cx="9" cy="9" r="6" />
               <path d="m14 14 4 4" />
@@ -46,9 +44,9 @@ export default function ExplorePage() {
               value={skillInput}
               maxLength={MAX_SKILL_NAME_LENGTH}
               autoComplete="off"
-              placeholder="Search what you want to learn, like Python"
+              placeholder="Search a skill, like Python"
               onChange={(event) => setSkillInput(event.target.value)}
-              className="min-h-11 w-full bg-transparent text-sm outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
+              className="min-h-11 w-full bg-transparent text-base outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
             />
             {/* Replaces the browser's own clear button, which ignores the palette. */}
             {skillInput !== '' && (
@@ -67,11 +65,11 @@ export default function ExplorePage() {
         </div>
 
         {/* Sticks under the phone top bar, so changing the deal or filters never means scrolling back up. */}
-        <div className="sticky top-16 z-10 -mx-4 mt-3 bg-shell px-4 py-2 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:mt-4 lg:p-0">
+        <div className="sticky top-16 z-10 -mx-4 mt-3 bg-shell px-4 sm:-mx-6 sm:px-6 lg:static lg:mx-0 lg:mt-4 lg:px-0">
           <ExploreToolbar filters={filters} onChange={updateFilters} filterCount={filterCount} panel={panel} onOpenSheet={() => setIsFilterSheetOpen(true)} />
         </div>
 
-        <div className="mt-3 lg:mt-4">
+        <div>
           <MemberBoard
             members={members.data}
             status={members.status}
@@ -87,13 +85,13 @@ export default function ExplorePage() {
 
       {isFilterSheetOpen && (
         <Modal
-          title="Filters"
+          title="Sort & filter"
           placement="drawer"
           onClose={() => setIsFilterSheetOpen(false)}
           // The count waits for the new results, so it never promises a number from the previous filters.
           footer={<Button onClick={() => setIsFilterSheetOpen(false)}>{members.status === 'loading' || !members.data ? 'Updating…' : `Show ${members.data.length} ${members.data.length === 1 ? 'member' : 'members'}`}</Button>}
         >
-          <div className="mt-2">{panel}</div>
+          <div className="mt-2"><ExploreFilterPanel filters={filters} onChange={updateFilters} hasActiveFilters={hasActiveFilters} onClear={clearFilters} includeSort /></div>
         </Modal>
       )}
     </>

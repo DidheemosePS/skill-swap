@@ -1,6 +1,7 @@
 import { useCallback, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useDismiss } from '../../hooks/useDismiss'
+import { FLOATING_SURFACE } from './surfaces'
 
 interface InfoTipProps {
   // What the icon answers, read by screen readers and shown on hover ("What does held mean?").
@@ -48,7 +49,7 @@ export default function InfoTip({ label, children, align = 'start' }: InfoTipPro
       <span
         id={tipId}
         role="tooltip"
-        className={`absolute top-full z-30 mt-1 w-64 rounded-lg border border-line bg-surface p-3 text-left text-sm font-normal text-ink shadow-[0_8px_24px_rgb(24_29_38/0.12)] ${
+        className={`absolute top-full z-30 mt-1 w-64 p-3 text-left text-sm font-normal ${FLOATING_SURFACE} ${
           align === 'end' ? 'right-0' : 'left-0'
         } ${isOpen ? 'block' : 'hidden'}`}
       >

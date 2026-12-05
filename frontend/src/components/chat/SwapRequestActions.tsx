@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { useCurrentUser } from '../../hooks/useAuth'
 import { acceptSwapRequest, cancelSwapRequest, declineSwapRequest, isSlotAcceptable, RequestClosedError } from '../../services/swapRequestActions'
 import { SlotTakenError } from '../../services/swapRequestService'
 import type { Message, SwapRequest } from '../../types'
@@ -24,9 +23,8 @@ function getActionError(cause: unknown) {
 }
 
 // Pick one of their times and Accept, suggest others, or close it. Closing can't be undone, so it takes a
-// second, explicit click that says what happens to the times and any credit.
+// second, explicit click that says what happens to the times.
 export default function SwapRequestActions({ request, isMyTurn, peerFirstName, onPlum, onUpdated, onCounter }: SwapRequestActionsProps) {
-  const { id: myId } = useCurrentUser()
   const [now] = useState(() => Date.now())
   const acceptable = request.proposedSlots.filter((slot) => isSlotAcceptable(slot, now))
   const [chosen, setChosen] = useState(acceptable[0] ?? '')
@@ -58,8 +56,6 @@ export default function SwapRequestActions({ request, isMyTurn, peerFirstName, o
   const close = () => run('close', () => (isMyTurn ? declineSwapRequest(request.id) : cancelSwapRequest(request.id)))
   const isBusy = pendingAction !== null
   const closeLabel = isMyTurn ? 'Decline' : 'Withdraw request'
-  // Whoever paid gets the credit back: the member themselves, or the other member.
-  const creditNote = request.swapType === 'two_way' ? '' : request.learnerId === myId ? ' Your credit comes back.' : ` ${peerFirstName}'s credit goes back to them.`
 
   const ink = onPlum ? 'text-white' : 'text-ink'
   const chip = onPlum ? 'border-white/50 text-white has-checked:border-white has-checked:bg-white/12' : 'border-line text-ink has-checked:border-next has-checked:bg-next-soft'
@@ -87,7 +83,7 @@ export default function SwapRequestActions({ request, isMyTurn, peerFirstName, o
 
       {isConfirmingClose ? (
         <div className="flex flex-wrap items-center gap-3">
-          <p className={`w-full text-sm font-medium ${ink}`}>{isMyTurn ? `Decline ${peerFirstName}'s request?` : 'Withdraw your request?'} Its times open up for others.{creditNote}</p>
+          <p className={`w-full text-sm font-medium ${ink}`}>{isMyTurn ? `Decline ${peerFirstName}'s request?` : 'Withdraw your request?'} Its times open up for others.</p>
           {/* An outline, not the note's fill: closing is never the next step the page is pointing at. */}
           <button type="button" autoFocus onClick={close} disabled={isBusy} className={outline}>{pendingAction === 'close' ? 'Working…' : `Yes, ${closeLabel.toLowerCase()}`}</button>
           <button type="button" onClick={() => { returnFocus.current = true; setIsConfirmingClose(false) }} disabled={isBusy} className={quiet}>Keep it</button>

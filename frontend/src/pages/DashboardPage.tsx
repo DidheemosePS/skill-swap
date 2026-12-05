@@ -1,31 +1,32 @@
 import { useState } from 'react'
 import MatchFeed from '../components/cards/MatchFeed'
-import AppNavbar from '../components/common/AppNavbar'
 import DashboardHeader from '../components/common/DashboardHeader'
-import ComingUpPanel from '../components/dashboard/ComingUpPanel'
-import BoardNeeds from '../components/board/BoardNeeds'
-import BoardNextCard from '../components/board/BoardNextCard'
-import BoardSettlingCard from '../components/board/BoardSettlingCard'
-import BoardTimeStamp from '../components/board/BoardTimeStamp'
-import BoardWaitingCard from '../components/board/BoardWaitingCard'
 import { needsYouItems, waitingItems } from '../components/dashboard/inboxItems'
+import RecordBand from '../components/dashboard/RecordBand'
+import TurnList from '../components/dashboard/TurnList'
+import WeekStrip from '../components/dashboard/WeekStrip'
 import RequestDialog from '../components/schedule/RequestDialog'
 import SettleSessionDialogs from '../components/schedule/SettleSessionDialogs'
 import SwapRequestModal from '../components/schedule/SwapRequestModal'
 import { useCurrentUser } from '../hooks/useAuth'
 import { useDashboard } from '../hooks/useDashboard'
-import { useWallet } from '../hooks/useWallet'
+import { useAsyncData } from '../hooks/useAsyncData'
+import type { AsyncStatus } from '../hooks/useAsyncData'
+import { fetchMyRecord } from '../services/recordService'
 import type { MatchRecommendation, SessionDetail } from '../types'
 import type { SettleStep } from '../components/schedule/SettlingDrawer'
 import WelcomeTour from '../components/common/WelcomeTour'
 import { useWelcomeTour } from '../hooks/useWelcomeTour'
 import { useToast } from '../hooks/useToast'
 
+// The week and the lists read both sessions and matches, so they share one status: an error in either shows.
+const bothStatus = (a: AsyncStatus, b: AsyncStatus): AsyncStatus => (a === 'error' || b === 'error' ? 'error' : a === 'loading' || b === 'loading' ? 'loading' : 'ready')
+
 export default function DashboardPage() {
   const user = useCurrentUser()
   const dashboard = useDashboard()
   const { matches, sessions, imminent } = dashboard
-  const wallet = useWallet()
+  const record = useAsyncData(fetchMyRecord)
   const [requestMatch, setRequestMatch] = useState<MatchRecommendation | null>(null)
   const tour = useWelcomeTour()
   const [settling, setSettling] = useState<{ session: SessionDetail; step: SettleStep } | null>(null)
@@ -34,12 +35,12 @@ export default function DashboardPage() {
   // Rows move or vanish when an action changes them, so a toast says what happened.
   const toast = useToast()
 
-  // Settling, accepting, declining or withdrawing moves sessions, matches and credits, so all three reload.
+  // Settling, accepting, declining or withdrawing changes sessions, matches and the record, so all three reload.
   function refreshAll(message: string) {
     toast.success(message)
     sessions.retry()
     matches.retry()
-    wallet.refresh()
+    record.retry()
   }
 
   function afterSettle(message: string) {
@@ -51,49 +52,37 @@ export default function DashboardPage() {
   const waiting = waitingItems(dashboard.waitingSessions, dashboard.outgoing)
   const isReady = sessions.status === 'ready' && matches.status === 'ready'
 
+  const workStatus = bothStatus(sessions.status, matches.status)
+  const retryWork = () => {
+    sessions.retry()
+    matches.retry()
+  }
+
   return (
     <>
       <title>Dashboard · Skill Swap</title>
-      <AppNavbar />
-      <main id="main" tabIndex={-1} className="mx-auto max-w-page px-4 py-6 outline-none sm:px-6 sm:py-8 lg:px-10">
+      {/* Your week: the seven days from today on top (today in black), then the work beside people to swap with,
+          then the record as one mint band. One filled button at a time: Join, else the first Reply, else the top
+          person. Phones stack the halves; the week scrolls sideways. */}
+      <main id="main" tabIndex={-1} className="page-x py-6 outline-none sm:py-8">
         <DashboardHeader firstName={user.name.split(' ')[0]} needsCount={isReady ? needs.length : null} />
-
-        {/* The swap board: three columns of pinned cards, each a stack that keeps its own height (left: what's
-            next and what waits on others; middle: everything owed; right: the hours and the week ahead). Below xl
-            the side columns dissolve (display: contents) into one stack in DOM order, which is also reading and Tab
-            order. "Their turn" belongs at the left on desktop but after the hours on phones, so it renders in both
-            places and only one is ever displayed (display: none leaves the other out of the tab and reading order). */}
-        <div className="mt-6 flex flex-col gap-5 xl:grid xl:grid-cols-12 xl:items-start">
-          <div className="contents xl:col-span-4 xl:flex xl:flex-col xl:gap-5">
-            {imminent && <BoardNextCard session={imminent} />}
-            <BoardWaitingCard items={waiting} onOpenRequest={setOpenRequest} headingId="waiting-heading-wide" className="hidden xl:block" />
-          </div>
-          <div className="flex flex-col gap-5 xl:col-span-5">
-            <BoardNeeds
-              status={sessions.status}
-              onRetry={sessions.retry}
-              needs={needs}
-              onOpenRequest={setOpenRequest}
-              onChanged={refreshAll}
-              primaryFirst={imminent === null}
-            />
-            <BoardSettlingCard sessions={dashboard.settling} myId={user.id} now={dashboard.now} onOpen={(session, step) => setSettling({ session, step })} />
-          </div>
-          <div className="contents xl:col-span-3 xl:flex xl:flex-col xl:gap-5">
-            <BoardTimeStamp wallet={wallet.wallet} status={wallet.status} onRetry={wallet.refresh} />
-            <BoardWaitingCard items={waiting} onOpenRequest={setOpenRequest} className="xl:hidden" />
-            <ComingUpPanel status={sessions.status} upcoming={dashboard.upcoming} imminentId={imminent?.id ?? null} />
-          </div>
-        </div>
-        <div className="mt-10">
-          <MatchFeed
-            matches={dashboard.feedMatches}
-            status={matches.status}
-            onRetry={matches.retry}
-            onRequest={setRequestMatch}
-            hasImminent={imminent !== null}
+        <WeekStrip status={workStatus} onRetry={retryWork} now={dashboard.now} upcoming={dashboard.upcoming} incoming={dashboard.incoming} imminent={imminent} onOpenRequest={setOpenRequest} />
+        <div className="mt-10 grid items-start gap-10 lg:grid-cols-2 lg:gap-12">
+          <TurnList
+            status={workStatus}
+            onRetry={retryWork}
+            needs={needs}
+            settling={dashboard.settling}
+            waiting={waiting}
+            myId={user.id}
+            now={dashboard.now}
+            primaryFirst={imminent === null}
+            onOpenRequest={setOpenRequest}
+            onSettle={(session, step) => setSettling({ session, step })}
           />
+          <MatchFeed matches={dashboard.feedMatches} status={matches.status} onRetry={matches.retry} onRequest={setRequestMatch} primaryTop={imminent === null && needs.length === 0} />
         </div>
+        <RecordBand record={record.data} status={record.status} onRetry={record.retry} profileId={user.id} />
       </main>
 
       {tour.isOpen && <WelcomeTour onClose={tour.close} />}
@@ -102,7 +91,6 @@ export default function DashboardPage() {
           key={requestMatch.id}
           offer={requestMatch}
           existingSessionAt={requestMatch.nextSessionAt}
-          credits={wallet.status === 'ready' ? (wallet.wallet?.credits ?? null) : null}
           onClose={() => setRequestMatch(null)}
         />
       )}

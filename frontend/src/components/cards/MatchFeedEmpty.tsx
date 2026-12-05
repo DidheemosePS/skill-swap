@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useCurrentUser } from '../../hooks/useAuth'
+import type { SwapType } from '../../types'
 import Avatar from '../common/Avatar'
 import { getButtonClasses } from '../common/buttonStyles'
 import StateCard from '../common/StateCard'
@@ -7,7 +8,7 @@ import { EmptyMark } from '../common/stateIcons'
 
 // The swap pair with the partner's seat still empty: the same motif as a real match, so the gap reads as
 // "someone goes here" rather than as an error. One line and one way to go find them.
-export default function MatchFeedEmpty({ kind }: { kind: 'free' | 'credit' }) {
+export default function MatchFeedEmpty({ kind }: { kind: SwapType }) {
   const me = useCurrentUser()
   const pair = (
     <>
@@ -26,7 +27,7 @@ export default function MatchFeedEmpty({ kind }: { kind: 'free' | 'credit' }) {
       <StateCard
         role="status"
         visual={pair}
-        title={kind === 'free' ? 'No new free swaps yet' : 'No new credit matches yet'}
+        title={kind === 'two_way' ? 'No new two-way swaps yet' : 'No new one-way sessions yet'}
         action={<Link to="/explore" className={getButtonClasses('secondary', 'lg:min-h-9 lg:px-4')}>Explore members</Link>}
       />
     </div>

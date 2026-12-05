@@ -13,34 +13,29 @@ export function formatSettleTime(ms: number, now: number) {
   return `on ${formatSlotDateTime(iso)}`
 }
 
-// What happened to the credit, said from this member's side. Empty for a free swap, where no credit moves.
-function creditLine(session: SessionDetail, toTeacher: boolean, when: string) {
-  const first = session.partner.name.split(' ')[0]
-  if (session.swapType === 'two_way') return `It's recorded ${when}.`
-  if (toTeacher) return session.isTeaching ? `Your credit from ${first} arrives ${when}.` : `Your credit goes to ${first} ${when}.`
-  return session.isTeaching ? `${first}'s credit goes back to them ${when}.` : `Your credit comes back ${when}.`
+// What the outcome does to the record, said from this member's side. Nothing else moves: the MVP is free.
+function recordLine(outcome: ReturnType<typeof getExpectedOutcome>, iWasAbsent: boolean, first: string, when: string) {
+  if (outcome === 'completed') return `It counts as completed ${when}.`
+  if (outcome === 'mutual_no_show') return `It counts as a no-show for both of you ${when}.`
+  return iWasAbsent ? `It counts as your no-show ${when}.` : `It counts as ${first}'s no-show ${when}.`
 }
 
-// The outcome the attendance records show and when it settles, in one or two short sentences:
-// "You both joined. Your credit goes to Dina at 19:00 tomorrow."
+// The outcome the attendance records show and when it's final, in one or two short sentences:
+// "You both joined. It counts as completed at 19:00 tomorrow."
 export function getSettlingLine(session: SessionDetail, now: number) {
   const first = session.partner.name.split(' ')[0]
   const when = formatSettleTime(getSettlesAtMs(session), now)
   const outcome = getExpectedOutcome(session)
   const iWasAbsent = (outcome === 'no_show_teacher') === session.isTeaching
-  if (outcome === 'completed') return `You both joined. ${creditLine(session, true, when)}`
-  if (outcome === 'mutual_no_show') return `Neither of you joined. ${creditLine(session, false, when)}`
+  if (outcome === 'completed') return `You both joined. ${recordLine(outcome, false, first, when)}`
+  if (outcome === 'mutual_no_show') return `Neither of you joined. ${recordLine(outcome, true, first, when)}`
   const who = iWasAbsent ? "You didn't join." : `${first} didn't join.`
-  return `${who} ${creditLine(session, outcome === 'no_show_learner', when)}`
+  return `${who} ${recordLine(outcome, iWasAbsent, first, when)}`
 }
 
 // Said after Confirm now: settled at once when the partner had confirmed already, otherwise still waiting.
 export function getConfirmedMessage(session: SessionDetail, settled: boolean, now: number) {
   const first = session.partner.name.split(' ')[0]
   if (!settled) return `Confirmed. It settles once ${first} confirms too, or ${formatSettleTime(getSettlesAtMs(session), now)}.`
-  const outcome = getExpectedOutcome(session)
-  if (session.swapType === 'two_way') return `Settled. Your session with ${first} is recorded.`
-  const toTeacher = outcome === 'completed' || outcome === 'no_show_learner'
-  if (toTeacher) return session.isTeaching ? `Settled. +1 credit from ${first}.` : `Settled. Your credit went to ${first}.`
-  return session.isTeaching ? `Settled. ${first}'s credit went back to them.` : 'Settled. Your credit is back.'
+  return `Settled. Your session with ${first} is recorded.`
 }

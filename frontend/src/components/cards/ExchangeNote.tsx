@@ -1,5 +1,4 @@
 import { Link } from 'react-router-dom'
-import type { AsyncStatus } from '../../hooks/useAsyncData'
 import { useNow } from '../../hooks/useNow'
 import type { MemberProfile, UserSkill, WeeklyAvailability } from '../../types'
 import { slotKey, WEEKDAYS } from '../../utils/availability'
@@ -9,18 +8,12 @@ import { formatSlotDateTime } from '../../utils/timeSlots'
 import Button from '../common/Button'
 import { getButtonClasses } from '../common/buttonStyles'
 import JoinMeetingButton from '../schedule/JoinMeetingButton'
-import NoteLink from './NoteLink'
-import { useCurrentUser } from '../../hooks/useAuth'
-import SwapPair from '../common/SwapPair'
 
 interface ExchangeNoteProps {
   profile: MemberProfile
   // Both weeks in the viewer's timezone, so the shared hours match the grid and the booking picker.
   theirWeek: WeeklyAvailability
   yourWeek: WeeklyAvailability | null
-  credits: number | null
-  walletStatus: AsyncStatus
-  onRetryWallet: () => void
   onRequest: () => void
 }
 
@@ -40,26 +33,23 @@ function describeShared(theirs: WeeklyAvailability, yours: WeeklyAvailability | 
   return sameHours ? `${byDay.map(({ day }) => day).join(' & ')} · ${clock(byDay[0].hours)}` : byDay.map(({ day, hours }) => `${day} ${clock(hours)}`).join('; ')
 }
 
-// The deal between the viewer and this member, as the page's dark card with both faces. With a session already
+// The deal between the viewer and this member, as the page's black tile in the side column. With a session already
 // booked, the note leads with that session (Join once it opens) and booking again drops to a quiet link.
-export default function ExchangeNote({ profile, theirWeek, yourWeek, credits, walletStatus, onRetryWallet, onRequest }: ExchangeNoteProps) {
-  const me = useCurrentUser()
+export default function ExchangeNote({ profile, theirWeek, yourWeek, onRequest }: ExchangeNoteProps) {
   const { peer, swapType, teachesYou, learnsFromYou, nextSession, hasPendingRequest } = profile
   const now = useNow(30_000)
   const firstName = peer.name.split(' ')[0]
-  const isFree = swapType === 'two_way'
+  const isTwoWay = swapType === 'two_way'
   const youLearn = findSkill(peer.teachSkills, teachesYou)
   const theyLearn = findSkill(peer.learnSkills, learnsFromYou)
   const shared = describeShared(theirWeek, yourWeek)
-  const isOutOfCredits = !isFree && credits === 0
-  // A credit booking needs a known balance, so booking waits for the wallet.
-  const canBook = Boolean(youLearn) && (isFree || walletStatus === 'ready') && !isOutOfCredits
+  const canBook = Boolean(youLearn)
   const msToStart = nextSession ? Date.parse(nextSession.startsAt) - now : null
   const isJoinable = nextSession !== null && getJoinState(nextSession, now) === 'open'
   const isSoon = msToStart !== null && msToStart > 0 && msToStart <= SOON_MS
 
   // Request, not book: the other member still accepts, and the form and its send button say the same.
-  const bookLabel = isFree ? 'Request a free swap' : 'Request a session · 1 credit'
+  const bookLabel = isTwoWay ? 'Request a swap' : 'Request a session'
   const mainAction = hasPendingRequest ? (
     <Link to={`/messages?peer=${peer.id}`} className={getButtonClasses('onNext')}>View your request</Link>
   ) : nextSession ? (
@@ -68,56 +58,39 @@ export default function ExchangeNote({ profile, theirWeek, yourWeek, credits, wa
     ) : (
       <Link to="/sessions" className={getButtonClasses('onNext')}>View in Sessions</Link>
     )
-  ) : isOutOfCredits ? null : (
+  ) : (
     <Button variant="onNext" onClick={onRequest} disabled={!canBook}>{bookLabel}</Button>
   )
 
   return (
-    <section aria-labelledby="exchange-heading" className="rounded-3xl bg-next p-5 text-white/75 sm:p-7">
-      <h2 id="exchange-heading" className="sr-only">Your exchange with {firstName}</h2>
-      {/* The two people and the swap between them, said as one line ("Spanish for Python, with Bea"). */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">
-        <SwapPair me={me} partner={peer} size="lg" ringClass="ring-next" />
-        <div className="min-w-0">
-          <p className="font-display text-2xl font-semibold text-balance text-white">
-            {!youLearn ? `${firstName} hasn't listed a skill you want yet` : isFree && theyLearn ? `${youLearn.skill.name} for ${theyLearn.skill.name}, with ${firstName}` : `Learning ${youLearn.skill.name} from ${firstName}`}
+    <section aria-labelledby="exchange-heading" className="rounded-[14px] bg-next p-5 text-[14px] text-white/75 sm:p-6">
+      <h2 id="exchange-heading" className="text-[13px] text-white/60">Your exchange with {firstName}</h2>
+      {/* The swap said as one line ("Spanish for Python, with Bea"), then the terms. */}
+      <p className="mt-1.5 text-lg font-medium text-balance text-white">
+        {!youLearn ? `${firstName} hasn't listed a skill you want yet` : isTwoWay && theyLearn ? `${youLearn.skill.name} for ${theyLearn.skill.name}, with ${firstName}` : `Learning ${youLearn.skill.name} from ${firstName}`}
+      </p>
+      <p className="mt-1 text-pretty">
+        {youLearn && <>{firstName} is {PROFICIENCY_LABELS[youLearn.proficiency].toLowerCase()} · </>}
+        {isTwoWay && theyLearn ? <>1 h ↔ 1 h two-way swap · {firstName} learns {theyLearn.skill.name} from you</> : <>1 h one-way session · Nothing owed back. They decide on your record.</>}
+      </p>
+
+      <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+        {mainAction}
+        {nextSession && (
+          <p className="text-[13px]">
+            {isJoinable ? 'Open now' : isSoon ? `Starts in ${Math.ceil(msToStart / 60_000)} min` : 'Next session'}
+            {' · '}<span className="figures text-white">{formatSlotDateTime(nextSession.startsAt)}</span>
           </p>
-          <p className="mt-1 text-sm">
-            {youLearn && <>{firstName} is {PROFICIENCY_LABELS[youLearn.proficiency].toLowerCase()} · </>}
-            {isFree ? 'an hour each' : credits === null ? '1 credit an hour' : <>1 credit an hour · <span className="figures">{credits}</span> in your wallet</>}
-          </p>
-        </div>
+        )}
       </div>
 
-      <div className="mt-5 flex flex-col gap-3 border-t border-white/15 pt-4 sm:flex-row sm:items-center sm:gap-5">
-        {mainAction}
-        <div className="space-y-0.5 text-sm">
-          {nextSession && (
-            <p className="font-medium text-white">
-              {isJoinable ? 'Open now' : isSoon ? `Starts in ${Math.ceil(msToStart / 60_000)} min` : 'Next session'}
-              {' · '}<span className="figures font-normal">{formatSlotDateTime(nextSession.startsAt)}</span>
-            </p>
-          )}
-          {isOutOfCredits && (
-            <p>
-              No credits. <NoteLink to="/explore?type=2way">Find a free swap</NoteLink> or <NoteLink to="/settings?tab=skills">add skills to teach</NoteLink>.
-            </p>
-          )}
-          <p>{shared ? <>You're both free <span className="figures">{shared}</span></> : 'No shared hours yet'}</p>
-          {nextSession && !hasPendingRequest && !isOutOfCredits && (
-            <p>
-              <button type="button" onClick={onRequest} disabled={!canBook} className="inline-flex min-h-11 items-center rounded-xl border border-white/30 px-4 font-medium text-white outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60 lg:min-h-9">
-                Request another session{isFree ? '' : ' · 1 credit'}
-              </button>
-            </p>
-          )}
-          {!isFree && walletStatus === 'error' && (
-            <p>
-              Balance didn't load.{' '}
-              <button type="button" onClick={onRetryWallet} className="rounded font-medium text-white underline outline-none focus-visible:ring-2 focus-visible:ring-white">Retry</button>
-            </p>
-          )}
-        </div>
+      <div className="mt-5 border-t border-white/15 pt-4 text-[13px]">
+        <p className="text-pretty">{shared ? <>You're both free <span className="figures text-white">{shared}</span></> : 'No shared hours yet'}</p>
+        {nextSession && !hasPendingRequest && (
+          <button type="button" onClick={onRequest} disabled={!canBook} className="mt-1 inline-flex min-h-11 items-center rounded font-medium text-white underline underline-offset-3 outline-none hover:text-white/80 focus-visible:ring-2 focus-visible:ring-white disabled:opacity-60 lg:min-h-9">
+            Request another session
+          </button>
+        )}
       </div>
     </section>
   )

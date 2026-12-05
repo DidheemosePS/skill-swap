@@ -29,9 +29,9 @@ export const mockSessions: Session[] = [
     attendance: [],
     confirmedBy: [],
   },
-  // Alex's credit for this booking is the 1 credit held in escrow in wallet.ts.
+  // A one-way session Alex booked to learn from Faye.
   {
-    id: 'session-faye-escrow',
+    id: 'session-faye-booked',
     swapType: 'one_way',
     teacherId: 'user-faye',
     learnerId: ALEX,
@@ -40,7 +40,7 @@ export const mockSessions: Session[] = [
     startsAt: nextWeekly('fri', 15),
     durationMinutes: 60,
     status: 'confirmed',
-    meetingUrl: meeting('faye-escrow'),
+    meetingUrl: meeting('faye-booked'),
     attendance: [],
     confirmedBy: [],
   },
@@ -104,7 +104,6 @@ export const mockSessions: Session[] = [
     confirmedBy: [],
   },
   // Settling, and Bea has already pressed Confirm now, so Alex's Confirm now settles it at once.
-  // This credit is in wallet.ts's escrow too.
   {
     id: 'session-bea-review',
     swapType: 'one_way',

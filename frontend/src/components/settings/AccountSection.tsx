@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth, useCurrentUser } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
+import { queueWelcomeTour } from '../../hooks/useWelcomeTour'
 import { connectAccount, disconnectAccount, LastAccountError, PROVIDER_NAMES } from '../../services/settingsService'
 import type { ConnectedAccount, SocialProvider } from '../../types'
 import Avatar from '../common/Avatar'
@@ -47,7 +48,7 @@ export default function AccountSection({ accounts, isDirty, onToggle, onAccounts
   }
 
   return (
-    <div className="space-y-6">
+    <div>
       <SettingsPanel id="accounts-heading" title="Sign-in methods" hint="Sign in with any of these. Keep at least one.">
         <ul className="-my-3 divide-y divide-line/60">
           {PROVIDERS.map((provider) => {
@@ -113,6 +114,20 @@ export default function AccountSection({ accounts, isDirty, onToggle, onAccounts
           </ul>
         </SettingsPanel>
       )}
+
+      {/* The tour runs on the dashboard, so replaying it queues it there and goes back. */}
+      <SettingsPanel id="tour-heading" title="Welcome tour" hint="Four short cards on how swaps, sessions and your record work.">
+        <Button
+          variant="secondary"
+          className="lg:min-h-9 lg:px-4"
+          onClick={() => {
+            queueWelcomeTour()
+            navigate('/dashboard')
+          }}
+        >
+          Replay the welcome tour
+        </Button>
+      </SettingsPanel>
 
       <SettingsPanel id="session-heading" title="Signed in">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-3">

@@ -10,7 +10,7 @@ interface SettleSessionDialogsProps {
   session: SessionDetail | null
   step: SettleStep
   onClose: () => void
-  // Credits can move, so the caller reloads sessions and the wallet, and says what happened.
+  // The outcome changes, so the caller reloads sessions and the record, and says what happened.
   onSettled: (message: string) => void
 }
 
@@ -42,7 +42,7 @@ export default function SettleSessionDialogs({ session, step, onClose, onSettled
         setSettledMessage(message)
         setReviewing(session)
       }}
-      onConcernRaised={() => onSettled('Concern sent. The credit stays held while an admin reviews it.')}
+      onConcernRaised={() => onSettled('Concern sent. Nothing goes on either record while an admin reviews it.')}
     />
   )
 }

@@ -9,7 +9,7 @@ interface SettlingActionsProps {
   isOpening?: boolean
 }
 
-// The two optional moves on a settling session, kept quiet: the credit moves on its own, so neither is a job.
+// The two optional moves on a settling session, kept quiet: the outcome is final on its own, so neither is a job.
 export default function SettlingActions({ iConfirmed, partnerFirstName, onOpen, isOpening = false }: SettlingActionsProps) {
   const quiet = 'inline-flex min-h-11 items-center rounded text-sm font-medium text-muted underline underline-offset-2 outline-none hover:text-ink focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-60'
   return (

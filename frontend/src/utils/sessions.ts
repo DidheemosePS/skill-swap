@@ -25,7 +25,7 @@ export function formatCountdown(milliseconds: number): string {
 }
 
 const HOUR_MS = 3_600_000
-// Credit moves this long after the scheduled end, unless a concern is raised or both members confirm first.
+// The outcome is final this long after the scheduled end, unless a concern is raised or both members confirm first.
 export const SETTLE_WINDOW_HOURS = 24
 // Cancelling is free until this long before the start; sessions also can't be booked closer than this.
 export const CANCEL_CUTOFF_HOURS = 2
@@ -47,7 +47,7 @@ export function getExpectedOutcome(session: Pick<Session, 'attendance' | 'starts
   return 'mutual_no_show'
 }
 
-// After the cutoff a cancel is late: it moves the credit and counts as an absence for the canceller.
+// After the cutoff a cancel is late: it counts as an absence on the canceller's record.
 export const isLateCancel = (startsAt: string, now: number) => Date.parse(startsAt) - now < CANCEL_CUTOFF_MS
 
 // A confirmed session that has ended needs an outcome, even if the server hasn't said so yet.
@@ -71,18 +71,12 @@ export function getImminentSession<T extends Pick<Session, 'startsAt' | 'duratio
   )
 }
 
-// What a settled session did to the member's balance, for the history statement: +1 taught, -1 learned, 0 when
-// no credit moved (a free swap, a free cancel, a refund after the teacher was absent, a teacher's late cancel, or
-// nobody joining). A learner's late cancel still pays the teacher.
-export function getCreditChange({ swapType, status, teacherId, noShow, cancellation }: Pick<Session, 'swapType' | 'status' | 'teacherId' | 'noShow' | 'cancellation'>, userId: string): number {
-  if (swapType === 'two_way' || status === 'mutual_no_show') return 0
-  if (status === 'cancelled' && !(cancellation?.late && cancellation.cancelledBy !== teacherId)) return 0
-  if (status === 'no_show_confirmed' && noShow?.absentId === teacherId) return 0
-  return teacherId === userId ? 1 : -1
-}
-
-// The statement's totals for the History heading: credits earned and spent across the listed sessions.
-export function getHistoryTotals(sessions: Pick<Session, 'swapType' | 'status' | 'teacherId' | 'noShow' | 'cancellation'>[], userId: string) {
-  const changes = sessions.map((session) => getCreditChange(session, userId))
-  return { earned: changes.filter((n) => n > 0).length, spent: changes.filter((n) => n < 0).length }
+// The statement's totals for the History heading: completed sessions taught and learned. A two-way swap
+// teaches both ways, so it counts on both sides.
+export function getHistoryTotals(sessions: Pick<Session, 'status' | 'teacherId' | 'learnerId' | 'returnSkillId'>[], userId: string) {
+  const completed = sessions.filter((session) => session.status === 'completed')
+  return {
+    taught: completed.filter((session) => session.teacherId === userId || session.returnSkillId).length,
+    learned: completed.filter((session) => session.learnerId === userId || session.returnSkillId).length,
+  }
 }

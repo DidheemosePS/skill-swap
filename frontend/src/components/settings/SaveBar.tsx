@@ -17,7 +17,7 @@ export default function SaveBar({ isDirty, isSaving, errors, tabLabels, onSave, 
     <div aria-live="polite" className="fixed inset-x-0 bottom-0 z-20">
       {isDirty && (
         <div className="border-t border-line bg-surface shadow-[0_-4px_16px_rgb(0_0_0/0.06)]">
-          <div className="mx-auto flex max-w-page flex-col gap-3 px-4 py-3 sm:px-6 sm:flex-row lg:px-10 sm:items-center sm:justify-between">
+          <div className="page-x flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="min-w-0 text-sm">
               <p className="font-medium">Unsaved changes</p>
               {errors.length > 0 && (

@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import type { CSSProperties } from 'react'
 import { ShieldIcon } from './icons'
+import { FLOATING_SURFACE } from './surfaces'
 
 // Mirrors the backend rule behind is_reliable; the frontend only displays the flag, never computes it.
 const CRITERIA = [
@@ -30,7 +31,7 @@ export default function ReliableBadge() {
         id={popoverId}
         popover="auto"
         style={{ positionAnchor: anchor } as CSSProperties}
-        className="anchored-popover w-[min(16rem,calc(100vw-2rem))] rounded-lg border border-line bg-surface p-3 text-sm text-ink shadow-[0_8px_24px_rgb(24_29_38/0.12)]"
+        className={`anchored-popover w-[min(16rem,calc(100vw-2rem))] p-3 text-sm ${FLOATING_SURFACE}`}
       >
         <p className="font-medium">Reliable Swapper</p>
         <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-muted">

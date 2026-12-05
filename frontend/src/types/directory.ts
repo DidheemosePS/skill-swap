@@ -2,7 +2,7 @@ import type { Weekday } from './availability'
 import type { SwapType } from './match'
 import type { User } from './user'
 
-// Mirrors the board's two sections: free swaps, and learning with a credit.
+// Mirrors the board's two sections: two-way swaps and one-way sessions.
 export type ExploreType = 'all' | '2way' | '1way'
 export type ExploreRating = 'any' | '4' | '4.5'
 export type ExploreDay = 'any' | Weekday
@@ -20,7 +20,7 @@ export interface ExploreFilters {
 }
 
 // The deal a member offers the current user, which groups the Explore board.
-export type ExploreDeal = 'free' | 'credit'
+export type ExploreDeal = SwapType
 
 export interface DirectoryMember {
   user: User

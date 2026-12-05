@@ -1,3 +1,4 @@
+import type { MemberRecord } from './record'
 import type { User } from './user'
 
 export type SwapType = 'two_way' | 'one_way'
@@ -12,8 +13,6 @@ export interface Match {
   teachesYou: string[]
   // Skills the current user can teach the peer; empty for a one-way match.
   learnsFromYou: string[]
-  // Two-way swaps are free; one-way swaps spend one credit.
-  creditCost: 0 | 1
 }
 
 // What a member can do with this peer. Both the feed and the profile page book from this shape.
@@ -22,17 +21,16 @@ export interface SwapOffer {
   swapType: SwapType
   teachesYou: string[]
   learnsFromYou: string[]
-  creditCost: 0 | 1
 }
 
 // A match joined with what its feed card shows, so the feed needs only one request.
 export interface MatchRecommendation extends Match {
   peer: User
   hasPendingRequest: boolean
-  // Who sent the pending request, so the dashboard knows whether the member's credit is held.
+  // Who sent the pending request, so the dashboard knows whose turn it is.
   pendingRequestFrom: 'me' | 'them' | null
   // The pending request itself, so the dashboard can accept, decline or withdraw it in place.
   // awaitingMe is true when the other member proposed the current times, so it's the member's turn.
-  pendingRequest: { id: string; proposedSlots: string[]; skillName: string | null; awaitingMe: boolean } | null
+  pendingRequest: { id: string; proposedSlots: string[]; skillName: string | null; awaitingMe: boolean; requesterRecord: MemberRecord } | null
   nextSessionAt: string | null
 }

@@ -1,9 +1,10 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useDismiss } from '../../hooks/useDismiss'
-import type { ExploreFilters } from '../../types'
-import { TYPE_OPTIONS } from '../../utils/exploreFilters'
-import { getToggleClasses } from './buttonStyles'
+import type { ExploreFilters, ExploreSort } from '../../types'
+import { SORT_OPTIONS, TYPE_OPTIONS } from '../../utils/exploreFilters'
+import UnderlineTabs from './UnderlineTabs'
+import { FLOATING_SURFACE } from './surfaces'
 
 interface ExploreToolbarProps {
   filters: ExploreFilters
@@ -15,13 +16,16 @@ interface ExploreToolbarProps {
   onOpenSheet: () => void
 }
 
-const pill = (isOn: boolean) => getToggleClasses(isOn)
+const tool = 'inline-flex h-11 shrink-0 items-center gap-1.5 rounded text-[14px] font-medium text-ink outline-none hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent'
 
-// The one choice most members make (which deal) stays visible as a switch; the rest wait behind one button.
+// The deal most members choose by, as the app's underlined tabs; Sort and Filters at the same line's end. Two
+// pieces on one hairline (each draws its own), so the Filters popover isn't clipped by the tabs' sideways scroll.
 export default function ExploreToolbar({ filters, onChange, filterCount, panel, onOpenSheet }: ExploreToolbarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
+  const sortId = useId()
+  const phoneCount = filterCount + (filters.sort === 'recommended' ? 0 : 1)
   const close = useCallback(() => setIsOpen(false), [])
   useDismiss(ref, isOpen, close, triggerRef)
 
@@ -31,35 +35,42 @@ export default function ExploreToolbar({ filters, onChange, filterCount, panel, 
   }
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <div role="group" aria-label="Deal" className="flex gap-1">
-        {TYPE_OPTIONS.map((option) => (
-          <button key={option.value} type="button" aria-pressed={filters.type === option.value} onClick={() => onChange({ type: option.value })} className={pill(filters.type === option.value)}>
-            {option.label}
+    <div className="flex items-end">
+      <UnderlineTabs label="Deal" tabs={TYPE_OPTIONS} value={filters.type} onChange={(type) => onChange({ type })} className="min-w-0 flex-1" />
+      <div className="flex shrink-0 items-center gap-5 border-b border-line pl-4 sm:pl-5">
+        {/* A native select keeps the phone's own picker; it reads as plain text in the bar. */}
+        {/* On phones only the word "Sort" hides (the select still names itself); the menu itself stays. */}
+        {/* Desktop only: phones sort inside the "Sort & filter" drawer, so the tabs never scroll sideways. */}
+        <label htmlFor={sortId} className="flex items-center gap-1 text-[14px] text-muted max-sm:hidden">
+          <span>Sort</span>
+          <select
+            id={sortId}
+            value={filters.sort}
+            onChange={(event) => onChange({ sort: event.target.value as ExploreSort })}
+            className="h-11 cursor-pointer rounded bg-transparent font-medium text-ink outline-none hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            {SORT_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+          </select>
+        </label>
+        <div ref={ref} className="relative">
+          <button ref={triggerRef} type="button" aria-expanded={isOpen} onClick={openFilters} className={tool}>
+            <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+              <path d="M3 6h14M6 10h8M8.5 14h3" />
+            </svg>
+            {/* Phones say what the drawer holds; below 360px the icon and count carry it, with the name kept for
+                screen readers. */}
+            <span className="sm:hidden max-[359px]:sr-only">Sort &amp; filter</span>
+            <span className="max-sm:hidden">Filters</span>
+            {/* The count of choices on. Phones keep sort in the same drawer, so a sort other than Recommended counts there. */}
+            {filterCount > 0 && <span className="figures inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs text-white max-sm:hidden">{filterCount}</span>}
+            {phoneCount > 0 && <span className="figures inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs text-white sm:hidden">{phoneCount}<span className="sr-only"> on</span></span>}
           </button>
-        ))}
-      </div>
-      <div ref={ref} className="relative">
-        <button
-          ref={triggerRef}
-          type="button"
-          aria-expanded={isOpen}
-          onClick={openFilters}
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium outline-none transition-colors hover:border-muted focus-visible:ring-2 focus-visible:ring-accent lg:min-h-9"
-        >
-          <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
-            <path d="M3 6h14M3 14h14" />
-            <circle cx="7" cy="6" r="2" className="fill-surface" />
-            <circle cx="13" cy="14" r="2" className="fill-surface" />
-          </svg>
-          Filters
-          {filterCount > 0 && <span className="figures inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-next px-1 text-xs text-white">{filterCount}</span>}
-        </button>
-        {isOpen && (
-          <div role="dialog" aria-label="Filters" className="absolute top-full right-0 z-30 mt-2 w-80 rounded-xl border border-line bg-surface p-4 shadow-[0_8px_24px_rgb(24_29_38/0.12)]">
-            {panel}
-          </div>
-        )}
+          {isOpen && (
+            <div role="dialog" aria-label="Filters" className={`absolute top-full right-0 z-30 mt-2 w-80 p-4 ${FLOATING_SURFACE}`}>
+              {panel}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

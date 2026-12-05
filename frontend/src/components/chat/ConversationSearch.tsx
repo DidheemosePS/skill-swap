@@ -1,50 +1,47 @@
+import UnderlineTabs from '../common/UnderlineTabs'
 import type { InboxFilter } from './conversationGroups'
-import { getToggleClasses } from '../common/buttonStyles'
 
-interface ConversationSearchProps {
+interface SearchFieldProps {
   query: string
   onQuery: (query: string) => void
-  filter: InboxFilter
-  onFilter: (filter: InboxFilter) => void
-  needsCount: number
-  // Unread messages, the same number the navbar badge shows, so the two can be matched at a glance.
-  unreadCount: number
 }
 
-const chip = (isOn: boolean) => getToggleClasses(isOn)
-
-// Finding a thread by person, skill or message, and narrowing the list. Each count sits on the chip that
-// shows those conversations, so a number is never stated apart from the names behind it.
-export default function ConversationSearch({ query, onQuery, filter, onFilter, needsCount, unreadCount }: ConversationSearchProps) {
-  const chips: { value: InboxFilter; label: string; count: number }[] = [
-    { value: 'all', label: 'All', count: 0 },
-    { value: 'unread', label: 'Unread', count: unreadCount },
-    { value: 'needs', label: 'Your turn', count: needsCount },
-  ]
+// Finding a thread by person, skill or message, at the top of the list it filters.
+export function ConversationSearchField({ query, onQuery }: SearchFieldProps) {
   return (
-    <div role="search" className="space-y-2.5 px-4 pt-1 pb-3">
-      <label className="flex min-h-11 items-center gap-2 rounded-xl border border-line bg-surface px-3 hover:border-muted focus-within:ring-2 focus-within:ring-accent">
-        <svg aria-hidden="true" viewBox="0 0 20 20" className="size-4 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-          <circle cx="9" cy="9" r="6" />
-          <path d="m14 14 4 4" />
-        </svg>
-        <span className="sr-only">Search conversations</span>
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          placeholder="Search people, skills or messages"
-          className="min-h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none"
-        />
-      </label>
-      <div role="group" aria-label="Show" className="flex gap-1">
-        {chips.map(({ value, label, count }) => (
-          <button key={value} type="button" aria-pressed={filter === value} onClick={() => onFilter(value)} className={chip(filter === value)}>
-            {label}
-            {count > 0 && <span className="figures ml-1.5 opacity-70">{count}</span>}
-          </button>
-        ))}
-      </div>
-    </div>
+    <label role="search" className="flex h-10 w-full items-center gap-2 rounded-[8px] bg-ink/[0.045] px-3 focus-within:ring-2 focus-within:ring-accent">
+      <svg aria-hidden="true" viewBox="0 0 20 20" className="size-3.5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+        <circle cx="9" cy="9" r="6" />
+        <path d="m14 14 4 4" />
+      </svg>
+      <span className="sr-only">Search conversations</span>
+      <input
+        type="search"
+        value={query}
+        onChange={(event) => onQuery(event.target.value)}
+        placeholder="Search people or skills"
+        className="h-full w-full min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:appearance-none max-sm:text-base"
+      />
+    </label>
   )
+}
+
+interface FiltersProps {
+  filter: InboxFilter
+  onFilter: (filter: InboxFilter) => void
+  // How many conversations each view holds; Unread is the same number the navbar badge shows.
+  counts: Record<InboxFilter, number>
+}
+
+const VIEWS: { value: InboxFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'needs', label: 'Your turn' },
+  { value: 'booked', label: 'Booked' },
+  { value: 'unread', label: 'Unread' },
+]
+
+// The views over the list as underlined tabs. Each count sits beside its view; All needs none.
+export function ConversationFilters({ filter, onFilter, counts }: FiltersProps) {
+  const tabs = VIEWS.map((view) => ({ ...view, count: view.value === 'all' ? undefined : counts[view.value] }))
+  return <UnderlineTabs label="Show" tabs={tabs} value={filter} onChange={onFilter} />
 }

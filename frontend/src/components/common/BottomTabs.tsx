@@ -31,7 +31,7 @@ export default function BottomTabs({ counts }: { counts: Record<NavCountKey, num
           >
             {link.icon}
             {/* Sits on the icon's top-right corner, where phone tab counts are expected. */}
-            <span className="absolute top-1.5 left-[calc(50%+0.25rem)]"><NavCount value={count} /></span>
+            <span className="absolute top-1.5 left-[calc(50%+0.25rem)]"><NavCount value={count} tone="board" /></span>
             {link.label}
             {/* The visible label leads the spoken name; the badge is aria-hidden, so its meaning is said here. */}
             {count > 0 && <span className="sr-only"> {countWords(link.countKey, count)}</span>}

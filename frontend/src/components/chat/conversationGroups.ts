@@ -1,3 +1,4 @@
+import type { StatusTone } from '../common/StatusChip'
 import type { ConversationSummary } from '../../types'
 
 export type ConversationGroup = 'needs' | 'booked' | 'waiting' | 'other'
@@ -35,10 +36,23 @@ export function getMatchReason({ peer, lastMessagePreview }: ConversationSummary
 
 export const needsReply = (item: ConversationSummary, now: number) => getConversationGroup(item, now) === 'needs'
 
-export type InboxFilter = 'all' | 'needs' | 'unread'
+export type InboxFilter = 'all' | 'needs' | 'booked' | 'unread'
 
 export function matchesFilter(item: ConversationSummary, filter: InboxFilter, now: number) {
   if (filter === 'needs') return needsReply(item, now)
+  if (filter === 'booked') return getConversationGroup(item, now) === 'booked'
   if (filter === 'unread') return item.unreadCount > 0
   return true
+}
+
+// The one word a list row shows on its status chip, in the order the thread itself reads: a reply owed, a
+// booking, a request waiting on them, a session settling or with an admin. Null when nothing is live.
+export function getConversationStatus(item: ConversationSummary, now: number): { tone: StatusTone; label: string } | null {
+  const group = getConversationGroup(item, now)
+  if (group === 'needs') return { tone: 'you', label: 'Your turn' }
+  if (group === 'booked') return { tone: 'booked', label: 'Booked' }
+  if (item.latestRequest?.status === 'pending') return { tone: 'waiting', label: 'Their turn' }
+  if (item.underReview) return { tone: 'review', label: 'Reviewing' }
+  if (item.settling) return { tone: 'waiting', label: 'Settling' }
+  return null
 }

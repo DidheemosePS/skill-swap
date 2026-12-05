@@ -6,9 +6,11 @@ The services currently return mock data through `src/services/mockClient.ts`. Se
 
 `VITE_API=real` (in `frontend/.env.local`, not committed) switches the services that have a backend to the real API through `src/services/apiClient.ts`; the Vite dev server proxies `/api` to the backend on port 8000, so the session cookie is stored for the frontend's own origin. Switched so far: auth (`GET /users/me`, sign-in, sign-out). Everything else stays on the mock until its backend phase lands. Without the flag the whole app runs on mocks, with no backend needed.
 
-**No credits (since 2026-12-04):** the MVP is free. There is no wallet, escrow or ledger, and any member can send a two-way or one-way request. This map is the target contract. The frontend still calls `fetchWallet` and `fetchTransactions` and reads `credit_cost` and `deal: "credit"` until its no-credits pass.
+**No credits (since 2026-12-04):** the MVP is free. There is no wallet, escrow or ledger, and any member can send a two-way or one-way request. The frontend mock follows this contract; `GET /users/me/record` is `fetchMyRecord` in `src/services/recordService.ts`.
 
-The public landing page (`/`) calls no endpoints: its "Try a swap" demo runs entirely on fixtures in `src/data/landingDemo.ts`, and it only reads the already-loaded `AuthProvider` state to redirect signed-in members.
+The public landing page (`/`) is a static page (`index.html`) and calls one endpoint at most: `GET /users/me` with `VITE_API=real`, only to swap its buttons for a signed-in member. Its "Try a swap" demo runs entirely on fixtures in `src/data/landingDemo.ts`.
+
+**Hosting:** two HTML entries. `/` serves `index.html` (the landing page); every other path (`/login`, `/dashboard`, `/user/7`) serves `app.html` (the React app), except real files and `/api`. The Vite dev and preview servers do this already (`vite.config.ts`); the production host needs the same rewrite.
 
 ## Auth
 
@@ -68,7 +70,7 @@ Returns the current user's recommendations, highest score first. `peer` is the f
 }]
 ```
 
-`pending_request_from` is `"me"` when the signed-in member sent the live pending request, `"them"` when the peer sent it, and `null` when there is none. `has_pending_request` stays for compatibility and equals `pending_request_from != null`. `pending_request` is `null` or `{ "id": "req-evan", "proposed_slots": ["2026-11-14T10:00:00Z"], "skill_name": "Python", "awaiting_me": true }`; `awaiting_me` is true when the peer proposed the current times. The dashboard uses it to call the existing accept (`POST /swap-requests/{id}/accept`), decline and cancel endpoints straight from the row.
+`pending_request_from` is `"me"` when the signed-in member sent the live pending request, `"them"` when the peer sent it, and `null` when there is none. `has_pending_request` stays for compatibility and equals `pending_request_from != null`. `pending_request` is `null` or `{ "id": "req-evan", "proposed_slots": ["2026-11-14T10:00:00Z"], "skill_name": "Python", "awaiting_me": true, "requester_record": { ... } }`; `awaiting_me` is true when the peer proposed the current times, and `requester_record` is the requester's [record](#computed-field-record), shown on Needs you rows when the peer sent the request. The dashboard uses it to call the existing accept (`POST /swap-requests/{id}/accept`), decline and cancel endpoints straight from the row.
 
 ### `GET /sessions?status=upcoming` (`fetchUpcomingSessions`, mock feature `sessions`)
 
@@ -193,7 +195,7 @@ Only for a `completed` session the caller attended, once per member, otherwise `
 
 Called by Daily for `participant.joined` and `participant.left`, and verified by Daily's webhook signature, not by a user token. The room name identifies the session, and the meeting token's user ID identifies the member. Each joined-to-left stretch is one attendance row, so a rejoin adds a row; anyone still in the call at the scheduled end is given `left_at` equal to the end time. These records decide the outcome and are shown to members and to the admin reviewing a concern.
 
-### `GET /users/me/record` (planned `fetchMyRecord`; replaces `GET /wallet`)
+### `GET /users/me/record` (`fetchMyRecord`, mock feature `record`)
 
 The dashboard's Your record panel. Response `200`: a [record](#computed-field-record) object for the current user.
 
@@ -511,7 +513,7 @@ Returned on every user/peer object. The server computes it; the client never der
 
 ## Computed field: record
 
-The member's credibility, which recipients use to accept or decline requests. The server computes it from settled sessions; the client never derives it. Returned as `requester_record` on swap requests and by `GET /users/me/record`.
+The member's credibility, which recipients use to accept or decline requests. The server computes it from settled sessions; the client never derives it. Returned as `requester_record` on swap requests and dashboard `pending_request` objects, and by `GET /users/me/record`.
 
 ```json
 { "sessions_taught": 6, "sessions_learned": 3, "no_shows": 1, "late_cancels": 0, "attendance_rate": 0.9, "is_reliable": false }

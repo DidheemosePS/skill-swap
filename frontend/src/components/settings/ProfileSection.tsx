@@ -18,7 +18,7 @@ export default function ProfileSection({ draft, profileId, onChange }: ProfileSe
       title="Public profile"
       hint="What members see on your page."
       aside={
-        <Link to={`/user/${profileId}`} className="inline-flex min-h-9 items-center rounded text-sm font-medium text-accent-strong outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent">
+        <Link to={`/user/${profileId}`} className="inline-flex min-h-9 items-center rounded text-[13px] font-medium text-ink underline underline-offset-3 outline-none hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent">
           View profile
         </Link>
       }

@@ -17,12 +17,12 @@ interface SettlingDrawerProps {
   // Which button opened it: Confirm now, or Raise a concern.
   step: SettleStep
   onClose: () => void
-  // Confirmed: settled says whether both have now confirmed, which moves the credit at once.
+  // Confirmed: settled says whether both have now confirmed, which makes the outcome final at once.
   onConfirmed: (settled: boolean) => void
   onConcernRaised: () => void
 }
 
-// A settling session's outcome with the meeting records behind it. Nothing here is required: the credit moves
+// A settling session's outcome with the meeting records behind it. Nothing here is required: the outcome is final
 // on its own when the window ends. Confirm now settles early once both agree; a concern holds it for an admin.
 export default function SettlingDrawer({ session, step: initialStep, onClose, onConfirmed, onConcernRaised }: SettlingDrawerProps) {
   const { partner, skillName } = session
@@ -55,7 +55,7 @@ export default function SettlingDrawer({ session, step: initialStep, onClose, on
       {step === 'concern' ? (
         <>
           <NoteField label="What went wrong? (required)" value={reason} onChange={setReason} placeholder="An admin reads this with the meeting records" />
-          <p className="mt-2 text-sm">The credit stays held until an admin decides.</p>
+          <p className="mt-2 text-sm">Nothing goes on either record until an admin decides.</p>
           <div className="mt-5 flex flex-wrap gap-2">
             <Button onClick={() => run('concern')} disabled={reason.trim() === ''} isLoading={pending === 'concern'}>Send to an admin</Button>
             <Button variant="secondary" onClick={() => setStep('confirm')} disabled={pending !== null}>Go back</Button>

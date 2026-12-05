@@ -1,62 +1,70 @@
 @import "tailwindcss";
 
 @theme {
-  /* Community noticeboard: an off-white board, an ultramarine bar and actions, and jobs as flat index cards
-     in colour (sun yellow for what is next, coral for what needs you). Familjen Grotesk sets headings and big
-     figures; Inter Tight carries the text. */
-  --font-sans: "Inter Tight Variable", system-ui, sans-serif;
-  --font-display: "Familjen Grotesk", system-ui, sans-serif;
-  --color-canvas: #ecece6;
-  --color-shell: #f6f6f2;
+  /* Pastel board: an off-white ground with jobs as pastel tiles in a bento grid. Black is the tile for what is
+     next, blush for what needs you, mint, lemon, sky and peach for the rest; magenta is the one action colour.
+     Chivo sets everything, Chivo Mono the figures. */
+  --font-sans: "Chivo", system-ui, sans-serif;
+  --font-display: "Chivo", system-ui, sans-serif;
+  --font-mono: "Chivo Mono", ui-monospace, monospace;
+  --color-canvas: #ebebe8;
+  --color-shell: #f7f7f5;
   --color-surface: #ffffff;
   --color-card: #ffffff;
-  --color-ink: #1b1d22;
-  --color-muted: #4e525c;
-  --color-faint: #666a74;
-  --color-line: #e3e3dc;
-  --color-line-strong: #cfcfc6;
-  /* Ultramarine: the bar, links, focus and the one primary action. */
-  --color-accent: #2b3a8c;
-  --color-accent-strong: #22306f;
-  --color-accent-soft: #e6e9f6;
-  --color-next: #2b3a8c;
-  --color-next-strong: #22306f;
-  --color-next-soft: #e6e9f6;
-  /* Index-card fills: sun for what is next, coral for what needs you. Ink text on both. */
-  --color-sun: #ffd84d;
-  --color-coral: #ff6a3d;
-  --color-coral-soft: #ffe4da;
-  --color-held: #b13a12;
-  --color-held-soft: #fbe9e2;
+  --color-ink: #111111;
+  --color-muted: #55554f;
+  --color-faint: #6b6b64;
+  --color-line: #deded9;
+  --color-line-strong: #c9c9c2;
+  /* Magenta: links, focus and the one primary action. The strong shade is for text on light tints. */
+  --color-accent: #d0106f;
+  --color-accent-strong: #a90d5a;
+  --color-accent-soft: #fbdde9;
+  /* Black: the tile for what is next, the active nav pill and the chosen toggle. */
+  --color-next: #111111;
+  --color-next-strong: #2b2b2b;
+  --color-next-soft: #ebebe8;
+  /* Tile fills. Ink text on every one. */
+  --color-blush: #fbdde9;
+  --color-mint: #d7f0e2;
+  --color-lemon: #fbf1c2;
+  --color-sky: #dbe9fb;
+  --color-peach: #ffe3cf;
+  --color-sun: #fbf1c2;
+  --color-coral: #d0106f;
+  --color-coral-soft: #fbdde9;
   --color-success: #1f7a4a;
-  --color-success-soft: #e6f2e6;
+  --color-success-soft: #d7f0e2;
   --color-star: #8a5a00;
   --color-danger: #a32a1f;
   --color-danger-soft: #fbeae7;
   --color-danger-bright: #ff8a73;
   --color-success-bright: #5fd08f;
-  /* One flat radius family: 6px inputs and tabs, 10px cards. */
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 8px;
-  --radius-2xl: 10px;
-  --radius-3xl: 10px;
+  /* Soft radius family: 10px inputs and tabs, 12px buttons, 22px tiles. */
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 12px;
+  --radius-2xl: 22px;
+  --radius-3xl: 22px;
 }
 
 /* Headings speak in the display face, slightly tightened; body copy stays in the reading face. */
 @layer base {
   h1, h2, h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
   h1 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.04em;
   }
 }
 
-/* Hours, credits, times and counts on even-width digits, so columns of figures line up. */
+/* Hours, session counts, times and counts in the mono face on even-width digits, so figures line up and read
+   as data at a glance. */
 @utility figures {
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
 }
 
 /* Landing page only. The skill ticker drifts sideways (the track holds two copies, so -50%
@@ -79,47 +87,67 @@
   }
 }
 
-/* The board's one authored moment: a taken time tears off its card, tilting and dropping a little as it comes
-   away, and goes back on Put back. Reduced motion keeps the white fill and ring that mark it taken. */
-.tab-torn {
-  background: #fff;
-  box-shadow: 0 6px 14px -6px rgb(27 29 34 / 0.35), inset 0 0 0 2px var(--color-accent);
+/* The landing page's design kit (public/assets) as app utilities, so the app and the landing page share one
+   language: its ease and timing, the 2px lift of a linked card, the underline that draws on hover, the lit
+   ground behind a picture. */
+@theme {
+  --ease-kit: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .tab-torn {
-    animation: tear-off 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-}
-
-@keyframes tear-off {
-  0% {
-    transform: none;
-  }
-  35% {
-    transform: translateY(2px) rotate(2deg);
-  }
-  100% {
-    transform: translateY(8px) rotate(-4deg);
+@utility lift {
+  transition: transform 180ms var(--ease-kit), box-shadow 180ms var(--ease-kit);
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 32px -18px rgb(0 0 0 / 0.35);
+    }
   }
 }
 
-/* The width every app page centres in (max-w-page). */
+@utility link-draw {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+  transition: background-size 180ms var(--ease-kit);
+  &:hover,
+  &:focus-visible {
+    background-size: 100% 1.5px;
+  }
+}
+
+/* A picture's ground: one soft light over the tile's tint (--tint, sky by default). */
+@utility bg-lit {
+  background:
+    radial-gradient(80% 70% at 20% 0%, color-mix(in oklab, var(--tint, var(--color-sky)) 45%, white), transparent 70%),
+    var(--tint, var(--color-sky));
+}
+
+
+/* The one page gutter (page-x): every app page, the nav and the loading skeletons sit on the same lines as the
+   landing page's .wrap: a 1280px column with 16px sides on a phone, 24px from 640px and 40px from 1024px. */
+@utility page-x {
+  width: 100%;
+  max-width: 85rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+  @media (width >= 64rem) {
+    padding-inline: 2.5rem;
+  }
+}
+
+/* The width every app page centres in (max-w-page): with its 40px side padding, the content is 1280px wide,
+   on the same lines as the landing page's .wrap (x 80 and 1360 at 1440). */
 @utility max-w-page {
-  max-width: 80rem;
+  max-width: 85rem;
 }
 
 html {
   color-scheme: light;
-  /* Focus and anchor scrolling stop below the sticky navbar (64px; 117px on phones with the link row),
+  text-rendering: optimizeLegibility;
+  /* Focus and anchor scrolling stop below the sticky navbar (72px),
      so a newly focused element such as the action notice is never hidden under it. */
   scroll-padding-top: 5rem;
-}
-
-@media (max-width: 767px) {
-  html {
-    scroll-padding-top: 8.5rem;
-  }
 }
 
 ::selection {

@@ -3,6 +3,7 @@ import { fetchSlotStatus } from '../../services/slotService'
 import { getCustomSlotError, getCustomSlotRange } from '../../utils/timeSlots'
 import Button from '../common/Button'
 import { useToast } from '../../hooks/useToast'
+import { FIELD } from '../common/surfaces'
 
 interface CustomTimeFieldProps {
   peerId: string
@@ -56,7 +57,7 @@ export default function CustomTimeField({ peerId, requestId, isFull, selected, o
           min={range.min}
           max={range.max}
           onChange={(event) => setValue(event.target.value)}
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-line bg-surface px-3 text-base outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/25 sm:text-sm"
+          className={`min-h-11 min-w-0 flex-1 px-3 text-base sm:text-sm ${FIELD}`}
         />
         <Button variant="secondary" onClick={add} disabled={isFull || value === ''} isLoading={isChecking}>Add time</Button>
       </div>

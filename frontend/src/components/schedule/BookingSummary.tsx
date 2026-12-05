@@ -3,22 +3,20 @@ import type { User } from '../../types'
 import { formatSlotDateTime } from '../../utils/timeSlots'
 import ReliableBadge from '../common/ReliableBadge'
 import StarRating from '../common/StarRating'
-import CreditCostSummary from './CreditCostSummary'
 
 interface BookingSummaryProps {
   peer: User
   skillName: string
   returnSkillName: string | null
-  isCredit: boolean
-  credits: number | null
+  isOneWay: boolean
   existingSessionAt: string | null
 }
 
 const HOUR_MS = 3_600_000
 
-// One block for everything this booking means: the trade, who with, what it costs, and any booking
+// One block for everything this booking means: the trade, who with, what's owed back, and any booking
 // already in place, so the decision reads in one place rather than four.
-export default function BookingSummary({ peer, skillName, returnSkillName, isCredit, credits, existingSessionAt }: BookingSummaryProps) {
+export default function BookingSummary({ peer, skillName, returnSkillName, isOneWay, existingSessionAt }: BookingSummaryProps) {
   const now = useNow(30_000)
   const firstName = peer.name.split(' ')[0]
   // A session under way is said as one, not as a date that has already started.
@@ -34,7 +32,8 @@ export default function BookingSummary({ peer, skillName, returnSkillName, isCre
         <StarRating rating={peer.rating} reviewCount={peer.reviewCount} completedSessions={peer.completedSessions} />
         {peer.isReliable && <ReliableBadge />}
       </div>
-      {isCredit && <CreditCostSummary firstName={firstName} credits={credits} />}
+      {/* Free either way, so the one-way line says what decides it instead of a price. */}
+      {isOneWay && <p className="border-t border-line pt-2">One-way: nothing owed back. {firstName} sees your record and decides.</p>}
       {existingSessionAt && (
         <p className="border-t border-line pt-2">
           {isExistingLive ? (

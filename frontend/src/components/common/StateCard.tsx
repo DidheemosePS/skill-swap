@@ -23,10 +23,10 @@ export default function StateCard({ visual, title, description, action, tone = '
   const row = stacked ? '' : '@md:flex-row @md:gap-x-4 @md:text-left'
   return (
     <div className="@container flex w-full justify-center">
-      <div role={role} className={`flex w-full max-w-lg flex-col items-center gap-3 rounded-2xl p-5 text-center ${row} ${TONES[tone]}`}>
+      <div role={role} className={`flex w-full max-w-lg flex-col items-center gap-3 rounded-[14px] p-5 text-center ${row} ${TONES[tone]}`}>
         <span aria-hidden="true" className="flex shrink-0 items-center">{visual}</span>
         <div className="min-w-0 flex-1">
-          <p className="font-display text-base font-semibold text-balance text-ink">{title}</p>
+          <p className="text-base font-medium text-balance text-ink">{title}</p>
           {description && <p className="mt-0.5 text-sm text-pretty text-muted">{description}</p>}
         </div>
         {action && <div className="shrink-0">{action}</div>}

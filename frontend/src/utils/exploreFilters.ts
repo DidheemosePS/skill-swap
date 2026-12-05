@@ -13,8 +13,8 @@ export const DEFAULT_FILTERS: ExploreFilters = {
 
 export const TYPE_OPTIONS: { value: ExploreType; label: string }[] = [
   { value: 'all', label: 'All' },
-  { value: '2way', label: 'Free swap' },
-  { value: '1way', label: 'With a credit' },
+  { value: '2way', label: 'Two-way' },
+  { value: '1way', label: 'One-way' },
 ]
 
 export const RATING_OPTIONS: { value: ExploreRating; label: string }[] = [

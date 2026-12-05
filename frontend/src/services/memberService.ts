@@ -9,23 +9,22 @@ import { getNextSessionAt } from './sessionService'
 const sharedSkillIds = (skills: UserSkill[], wanted: UserSkill[]) =>
   skills.filter(({ skill }) => wanted.some((other) => other.skill.id === skill.id)).map(({ skill }) => skill.id)
 
-// Two-way needs both sides to teach something the other wants. Anyone else can still be booked
-// with a credit, for any skill they teach, since credits work with any mentor on the platform.
+// Two-way needs both sides to teach something the other wants. Anyone else can still be asked for a
+// one-way session, for any skill they teach, with nothing owed back.
 export function getSwapOffer(peer: User): SwapOffer {
   const teachesYou = sharedSkillIds(peer.teachSkills, mockCurrentUser.learnSkills)
   const learnsFromYou = sharedSkillIds(peer.learnSkills, mockCurrentUser.teachSkills)
   if (teachesYou.length > 0 && learnsFromYou.length > 0) {
-    return { peer, swapType: 'two_way', teachesYou, learnsFromYou, creditCost: 0 }
+    return { peer, swapType: 'two_way', teachesYou, learnsFromYou }
   }
   const otherSkills = peer.teachSkills.map(({ skill }) => skill.id).filter((id) => !teachesYou.includes(id))
-  return { peer, swapType: 'one_way', teachesYou: [...teachesYou, ...otherSkills], learnsFromYou: [], creditCost: 1 }
+  return { peer, swapType: 'one_way', teachesYou: [...teachesYou, ...otherSkills], learnsFromYou: [] }
 }
 
-// The board's sections, decided once per member: a two-way swap is free, and anyone else is learned
-// from with a credit, the same rule booking charges by.
-const getDeal = (swapType: SwapOffer['swapType']): ExploreDeal => (swapType === 'two_way' ? 'free' : 'credit')
+// The board's sections, decided once per member, the same rule booking uses.
+const getDeal = (swapType: SwapOffer['swapType']): ExploreDeal => swapType
 
-const TYPE_DEALS: Record<ExploreFilters['type'], ExploreDeal | null> = { all: null, '2way': 'free', '1way': 'credit' }
+const TYPE_DEALS: Record<ExploreFilters['type'], ExploreDeal | null> = { all: null, '2way': 'two_way', '1way': 'one_way' }
 
 const getScore = (member: User) => mockMatches.find((match) => match.peerId === member.id)?.score ?? 0
 

@@ -16,6 +16,7 @@ export function fetchMatches(): Promise<MatchRecommendation[]> {
       proposedSlots: request.proposedSlots,
       skillName: mockSkills.find((skill) => skill.id === request.skillId)?.name ?? null,
       awaitingMe: request.lastProposedBy !== CURRENT_USER_ID,
+      requesterRecord: request.requesterRecord,
     }
     return [{ ...match, peer, hasPendingRequest: request !== null, pendingRequestFrom, pendingRequest, nextSessionAt: getNextSessionAt(peer.id) }]
   })

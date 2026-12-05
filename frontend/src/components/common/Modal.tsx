@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 import type { ReactNode } from 'react'
+import { FLOATING_SURFACE, openModal } from './surfaces'
 
 interface ModalProps {
   title: string
@@ -13,10 +14,11 @@ interface ModalProps {
   children: ReactNode
 }
 
+
 const PLACEMENTS = {
-  center: 'm-auto w-[calc(100%-2rem)] max-w-lg rounded-xl',
+  center: `m-auto w-[calc(100%-2rem)] max-w-lg ${FLOATING_SURFACE}`,
   // A column, so the footer sits at the bottom edge in thumb reach even when the content is short.
-  drawer: 'my-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-md open:flex open:flex-col',
+  drawer: 'my-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-l border-line bg-card text-ink shadow-[0_16px_40px_-12px_rgb(17_17_17/0.22)] open:flex open:flex-col',
 }
 
 // Mount this only while it's open. Native <dialog> provides the focus trap, Esc and focus return.
@@ -28,7 +30,7 @@ export default function Modal({ title, onClose, isLocked = false, placement = 'c
     const dialog = dialogRef.current
     // Unmounting removes the dialog before the browser can restore focus, so it's handed back here.
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    if (dialog && !dialog.open) dialog.showModal()
+    if (dialog) openModal(dialog)
     return () => {
       dialog?.close()
       if (opener?.isConnected) opener.focus()
@@ -39,6 +41,7 @@ export default function Modal({ title, onClose, isLocked = false, placement = 'c
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
+      tabIndex={-1}
       onCancel={(event) => {
         event.preventDefault()
         if (!isLocked) onClose()
@@ -47,11 +50,11 @@ export default function Modal({ title, onClose, isLocked = false, placement = 'c
       onClick={(event) => {
         if (event.target === dialogRef.current && !isLocked) onClose()
       }}
-      className={`bg-surface text-ink shadow-xl backdrop:bg-ink/40 ${PLACEMENTS[placement]}`}
+      className={`outline-none backdrop:bg-ink/40 ${PLACEMENTS[placement]}`}
     >
       {/* The dialog itself scrolls; header and footer stick, so the way out is always visible. */}
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-3 bg-surface px-5 pt-5 pb-1 sm:px-6 sm:pt-6">
-        <h2 id={titleId} className="pt-1.5 text-lg font-semibold text-balance">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-3 bg-card px-5 pt-5 pb-1 sm:px-6 sm:pt-6">
+        <h2 id={titleId} className="pt-1.5 text-lg font-medium text-balance">
           {title}
         </h2>
         <button
@@ -69,7 +72,7 @@ export default function Modal({ title, onClose, isLocked = false, placement = 'c
       <div className="flex-1 px-5 pb-5 sm:px-6 sm:pb-6">{children}</div>
       {footer && (
         // Stacked full-width on phones so labels never wrap; a row from sm.
-        <div className="sticky bottom-0 grid gap-2 border-t border-line bg-surface px-5 py-4 sm:flex sm:items-center sm:justify-end sm:gap-3 sm:px-6">{footer}</div>
+        <div className="sticky bottom-0 grid gap-2 border-t border-line bg-card px-5 py-4 sm:flex sm:items-center sm:justify-end sm:gap-3 sm:px-6">{footer}</div>
       )}
     </dialog>
   )

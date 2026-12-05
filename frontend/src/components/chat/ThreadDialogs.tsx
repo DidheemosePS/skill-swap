@@ -1,4 +1,3 @@
-import { useWallet } from '../../hooks/useWallet'
 import type { SettleTarget } from '../../hooks/useThreadDialogs'
 import type { MemberProfile, Message, SwapRequest } from '../../types'
 import SettleSessionDialogs from '../schedule/SettleSessionDialogs'
@@ -23,7 +22,6 @@ interface ThreadDialogsProps {
 // Every step the thread can start (suggest times, settle a session, request again) opens here, over the
 // conversation, so acting on it never means leaving for another page.
 export default function ThreadDialogs({ peerId, peerFirstName, counterRequest, onCounterClose, onUpdated, settle, onSettleClose, onSettled, booking, onBookingClose, onRequested }: ThreadDialogsProps) {
-  const wallet = useWallet()
   return (
     <>
       {counterRequest && (
@@ -34,7 +32,6 @@ export default function ThreadDialogs({ peerId, peerFirstName, counterRequest, o
       {booking && (
         <SwapRequestModal
           offer={booking}
-          credits={wallet.status === 'ready' ? (wallet.wallet?.credits ?? null) : null}
           existingSessionAt={booking.nextSessionAt}
           onClose={onBookingClose}
           onSent={() => {

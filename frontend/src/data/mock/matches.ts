@@ -8,7 +8,6 @@ export const mockMatches: Match[] = [
     score: 96,
     teachesYou: ['skill-spanish'],
     learnsFromYou: ['skill-python'],
-    creditCost: 0,
   },
   {
     id: 'match-cole',
@@ -17,7 +16,6 @@ export const mockMatches: Match[] = [
     score: 91,
     teachesYou: ['skill-ui-design'],
     learnsFromYou: ['skill-react'],
-    creditCost: 0,
   },
   {
     id: 'match-dina',
@@ -26,7 +24,6 @@ export const mockMatches: Match[] = [
     score: 84,
     teachesYou: ['skill-speaking'],
     learnsFromYou: ['skill-python'],
-    creditCost: 0,
   },
   {
     id: 'match-faye',
@@ -35,7 +32,6 @@ export const mockMatches: Match[] = [
     score: 88,
     teachesYou: ['skill-ui-design'],
     learnsFromYou: [],
-    creditCost: 1,
   },
   {
     id: 'match-evan',
@@ -44,7 +40,6 @@ export const mockMatches: Match[] = [
     score: 79,
     teachesYou: ['skill-french'],
     learnsFromYou: [],
-    creditCost: 1,
   },
   {
     id: 'match-gus',
@@ -53,6 +48,5 @@ export const mockMatches: Match[] = [
     score: 72,
     teachesYou: ['skill-speaking'],
     learnsFromYou: [],
-    creditCost: 1,
   },
 ]

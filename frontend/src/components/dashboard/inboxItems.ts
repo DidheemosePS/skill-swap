@@ -10,8 +10,7 @@ export interface InboxItem {
   name: string
   peerId: string
   avatarUrl: string | null
-  // One plain sentence about where it stands ("Your Python session ended Thu 12 Nov, 21:00"). Credits aren't
-  // tagged on each row; the tour explains them once, and the Wallet shows the totals.
+  // One plain sentence about where it stands ("Your Python session ended Thu 12 Nov, 21:00").
   line: string
   action: InboxAction
 }
@@ -19,11 +18,11 @@ export interface InboxItem {
 const first = (name: string) => name.split(' ')[0]
 
 // Names the skill and who teaches it, since "Python request" didn't say who wants what.
-function requestLine({ pendingRequest, creditCost, peer }: MatchRecommendation, direction: 'incoming' | 'outgoing') {
+function requestLine({ pendingRequest, swapType, peer }: MatchRecommendation, direction: 'incoming' | 'outgoing') {
   const skill = pendingRequest?.skillName ?? 'a session'
-  if (direction === 'outgoing') return `You asked to ${creditCost === 0 ? 'swap' : 'learn'} ${skill}. ${first(peer.name)}'s turn to reply`
+  if (direction === 'outgoing') return `You asked to ${swapType === 'two_way' ? 'swap' : 'learn'} ${skill}. ${first(peer.name)}'s turn to reply`
   if (pendingRequest?.awaitingMe === false) return `You sent new times. ${first(peer.name)}'s turn to reply`
-  return creditCost === 0 ? `Wants to swap ${skill} with you` : `Wants to learn ${skill} from you`
+  return swapType === 'two_way' ? `Wants to swap ${skill} with you` : `Wants to learn ${skill} from you`
 }
 
 // Replies owed. Settling sessions aren't here: they settle on their own and get their own quiet card.

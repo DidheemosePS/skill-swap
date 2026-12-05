@@ -1,5 +1,6 @@
 import type { SwapRequest } from '../../types'
 import { fromNow, nextWeekly } from './time'
+import { recordOf } from './records'
 import { CURRENT_USER_ID as ALEX } from './users'
 
 const openUntil = () => fromNow({ hours: 48 })
@@ -8,6 +9,7 @@ export const requestCole: SwapRequest = {
   id: 'request-cole',
   swapType: 'two_way',
   requesterId: ALEX,
+  requesterRecord: recordOf(ALEX),
   recipientId: 'user-cole',
   teacherId: 'user-cole',
   learnerId: ALEX,
@@ -33,6 +35,7 @@ export const requestEvan: SwapRequest = {
   id: 'request-evan',
   swapType: 'one_way',
   requesterId: 'user-evan',
+  requesterRecord: recordOf('user-evan'),
   recipientId: ALEX,
   teacherId: ALEX,
   learnerId: 'user-evan',
@@ -56,6 +59,7 @@ export const requestBea: SwapRequest = {
   id: 'request-bea',
   swapType: 'two_way',
   requesterId: 'user-bea',
+  requesterRecord: recordOf('user-bea'),
   recipientId: ALEX,
   teacherId: ALEX,
   learnerId: 'user-bea',
@@ -79,6 +83,7 @@ export const requestFaye: SwapRequest = {
   id: 'request-faye',
   swapType: 'one_way',
   requesterId: ALEX,
+  requesterRecord: recordOf(ALEX),
   recipientId: 'user-faye',
   teacherId: 'user-faye',
   learnerId: ALEX,
@@ -94,14 +99,15 @@ export const requestFaye: SwapRequest = {
   cancelReason: null,
   hasAlternatives: false,
   expiresAt: null,
-  meetingUrl: 'https://example.com/meet/faye-escrow',
-  sessionId: 'session-faye-escrow',
+  meetingUrl: 'https://example.com/meet/faye-booked',
+  sessionId: 'session-faye-booked',
 }
 
 export const requestGus: SwapRequest = {
   id: 'request-gus',
   swapType: 'one_way',
   requesterId: ALEX,
+  requesterRecord: recordOf(ALEX),
   recipientId: 'user-gus',
   teacherId: 'user-gus',
   learnerId: ALEX,
@@ -109,7 +115,7 @@ export const requestGus: SwapRequest = {
   returnSkillId: null,
   note: null,
   counterNote: null,
-  // Asked for 10 days ago and declined a day later, matching the booking and refund in wallet.ts.
+  // Asked for 10 days ago and declined a day later.
   proposedSlots: [fromNow({ days: -1 })],
   lastProposedBy: ALEX,
   status: 'declined',
@@ -119,7 +125,6 @@ export const requestGus: SwapRequest = {
   hasAlternatives: false,
   expiresAt: null,
   meetingUrl: null,
-  // Matches the booking and refund already in the wallet ledger.
   sessionId: 'session-gus-cancelled',
 }
 
@@ -127,6 +132,7 @@ export const requestDina: SwapRequest = {
   id: 'request-dina',
   swapType: 'two_way',
   requesterId: ALEX,
+  requesterRecord: recordOf(ALEX),
   recipientId: 'user-dina',
   teacherId: 'user-dina',
   learnerId: ALEX,
@@ -150,6 +156,7 @@ export const requestIvo: SwapRequest = {
   id: 'request-ivo',
   swapType: 'one_way',
   requesterId: 'user-ivo',
+  requesterRecord: recordOf('user-ivo'),
   recipientId: ALEX,
   teacherId: ALEX,
   learnerId: 'user-ivo',
@@ -174,6 +181,7 @@ export const requestDinaSettle: SwapRequest = {
   id: 'request-dina-settle',
   swapType: 'one_way',
   requesterId: 'user-dina',
+  requesterRecord: recordOf('user-dina'),
   recipientId: ALEX,
   teacherId: ALEX,
   learnerId: 'user-dina',

@@ -46,7 +46,6 @@ export default function CounterOfferModal({ request, peerId, peerFirstName, onUp
     <Modal title={`Suggest new times to ${peerFirstName}`} onClose={onClose} isLocked={isSubmitting}>
       <p className="mt-2 text-sm text-muted">
         The current times open up for others once you send. Pick up to {MAX_PROPOSED_SLOTS} in total, from {peerFirstName}'s availability or your own suggestion.
-        {request.swapType === 'one_way' && ' Any credit stays held while you agree on a time.'}
       </p>
       {/* The times being replaced, kept in view so they don't have to be remembered. */}
       <p className="mt-2 text-sm">

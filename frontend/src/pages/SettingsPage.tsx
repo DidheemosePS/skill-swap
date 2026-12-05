@@ -1,11 +1,12 @@
+import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import AlertBanner from '../components/common/AlertBanner'
-import AppNavbar from '../components/common/AppNavbar'
-import Tabs from '../components/common/Tabs'
 import AccountSection from '../components/settings/AccountSection'
 import AvailabilitySection from '../components/settings/AvailabilitySection'
 import ProfileSection from '../components/settings/ProfileSection'
 import SaveBar from '../components/settings/SaveBar'
+import SettingsIndex from '../components/settings/SettingsIndex'
+import { goToSection, sectionAnchor } from '../components/settings/settingsSections'
 import SkillsSection from '../components/settings/SkillsSection'
 import UnsavedChangesGuard from '../components/settings/UnsavedChangesGuard'
 import { useAsyncData } from '../hooks/useAsyncData'
@@ -24,45 +25,46 @@ const TAB_LABELS: Record<SettingsTab, string> = {
 }
 
 const TAB_IDS = Object.keys(TAB_LABELS) as SettingsTab[]
+// Fixed, so the index's scroll watcher is set up once rather than on every render.
+const SECTIONS = TAB_IDS.map((id) => ({ id, label: TAB_LABELS[id] }))
 
 function SettingsForm({ initial }: { initial: ProfileSettings }) {
   const { refresh } = useAuth()
   const { id: myId } = useCurrentUser()
   // Reloads the signed-in member after a save, so the navbar shows a new name straight away.
   const form = useSettingsForm(initial, refresh)
-  const [searchParams, setSearchParams] = useSearchParams()
-  // The tab lives in the URL so a refresh or a shared link opens the same tab.
-  const tab = TAB_IDS.find((id) => id === searchParams.get('tab')) ?? 'profile'
-  const setTab = (next: SettingsTab) => setSearchParams(next === 'profile' ? {} : { tab: next }, { replace: true })
+  const [searchParams] = useSearchParams()
+  // An old ?tab= link (or a shared one) still lands on its section, now by scrolling to it once on arrival.
+  const linked = TAB_IDS.find((id) => id === searchParams.get('tab'))
+  useEffect(() => {
+    if (linked) goToSection(linked)
+  }, [linked])
 
-  const tabs = TAB_IDS.map((id) => ({
-    id,
-    label: (
-      <>
-        {TAB_LABELS[id]}
-        {/* A dot, plus words for screen readers, marks a section with unsaved edits. */}
-        {form.changedTabs.includes(id) && <span role="img" aria-label=", unsaved changes" className="ml-2 inline-block size-1.5 rounded-full bg-held" />}
-      </>
-    ),
-  }))
+  // Each group anchors its part of the page; scroll-margin keeps it clear of the 72px bar when jumped to.
+  // The first row starts level with the index, so it drops its top padding.
+  const anchor = (id: SettingsTab) => ({ id: sectionAnchor(id), 'data-section': id, className: `scroll-mt-24 ${id === 'profile' ? '[&>section]:pt-0' : ''}` })
 
   return (
     <>
-      <Tabs label="Settings sections" tabs={tabs} active={tab} onChange={setTab} vertical>
-        {tab === 'profile' && <ProfileSection draft={form.draft} profileId={myId} onChange={form.update} />}
-        {tab === 'skills' && <SkillsSection draft={form.draft} onChange={form.update} />}
-        {tab === 'availability' && <AvailabilitySection draft={form.draft} onChange={form.update} />}
-        {tab === 'account' && (
-          <AccountSection
-            accounts={form.draft.connectedAccounts}
-            isDirty={form.isDirty}
-            onToggle={(provider, showOnProfile) => form.update({
-              connectedAccounts: form.draft.connectedAccounts.map((item) => (item.provider === provider ? { ...item, showOnProfile } : item)),
-            })}
-            onAccountsChange={form.replaceAccounts}
-          />
-        )}
-      </Tabs>
+      {/* One page: the index pinned on the left (desktop), every group down the right. Phones get one scroll. */}
+      <div className="grid items-start gap-10 lg:grid-cols-[11rem_minmax(0,1fr)] lg:gap-14">
+        <SettingsIndex sections={SECTIONS} changed={form.changedTabs} />
+        <div className="flex flex-col">
+          <div {...anchor('profile')}><ProfileSection draft={form.draft} profileId={myId} onChange={form.update} /></div>
+          <div {...anchor('skills')}><SkillsSection draft={form.draft} onChange={form.update} /></div>
+          <div {...anchor('availability')}><AvailabilitySection draft={form.draft} onChange={form.update} /></div>
+          <div {...anchor('account')}>
+            <AccountSection
+              accounts={form.draft.connectedAccounts}
+              isDirty={form.isDirty}
+              onToggle={(provider, showOnProfile) => form.update({
+                connectedAccounts: form.draft.connectedAccounts.map((item) => (item.provider === provider ? { ...item, showOnProfile } : item)),
+              })}
+              onAccountsChange={form.replaceAccounts}
+            />
+          </div>
+        </div>
+      </div>
       <SaveBar
         isDirty={form.isDirty}
         isSaving={form.isSaving}
@@ -70,7 +72,7 @@ function SettingsForm({ initial }: { initial: ProfileSettings }) {
         tabLabels={TAB_LABELS}
         onSave={form.save}
         onDiscard={form.discard}
-        onGoToTab={setTab}
+        onGoToTab={goToSection}
       />
       <UnsavedChangesGuard isDirty={form.isDirty} />
     </>
@@ -83,11 +85,10 @@ export default function SettingsPage() {
   return (
     <>
       <title>Settings · Skill Swap</title>
-      <AppNavbar />
       {/* Bottom padding keeps the last field clear of the pinned save bar. */}
-      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-page px-4 py-6 pb-40 sm:px-6 sm:py-8 sm:pb-32 lg:px-10">
-        <h1 className="text-3xl font-semibold text-ink sm:text-4xl">Settings</h1>
-        <div className="mt-6">
+      <main id="main" tabIndex={-1} className="page-x py-6 pb-40 outline-none sm:py-8 sm:pb-32">
+        <h1 className="text-[34px] font-normal tracking-[-0.03em] text-ink">Settings</h1>
+        <div className="mt-8">
           {settings.data === null && settings.status === 'loading' && (
             <div role="status" aria-label="Loading settings"><SettingsBodySkeleton /></div>
           )}

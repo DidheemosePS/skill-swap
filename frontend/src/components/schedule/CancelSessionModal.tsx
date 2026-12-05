@@ -24,7 +24,7 @@ interface CancelSessionModalProps {
 const MAX_ALTERNATIVES = 3
 
 export default function CancelSessionModal({ session, mode, canOfferTimes, onClose, onDone }: CancelSessionModalProps) {
-  const { partner, swapType, isTeaching } = session
+  const { partner } = session
   const firstName = partner.name.split(' ')[0]
   const proposal = useTimeProposal()
   const [reason, setReason] = useState('')
@@ -37,15 +37,8 @@ export default function CancelSessionModal({ session, mode, canOfferTimes, onClo
 
   // Read once when the dialog opens, so the warning can't flip while the member is typing a reason.
   const [isLate] = useState(() => isLateCancel(session.startsAt, Date.now()))
-  const creditLine = swapType === 'two_way' || isTeaching
-    ? null
-    : `Your 1 credit is refunded, and ${firstName}'s time opens up for others.`
-  // Past the cutoff the outcome changes, so it's said before the member confirms. A late cancel counts as an absence.
-  const lateLine = swapType === 'two_way'
-    ? 'No credit moves, but it counts as a late cancel on your record.'
-    : isTeaching
-      ? `${firstName} gets the credit back, and it counts as a late cancel on your record.`
-      : `If you cancel now, your credit goes to ${firstName}, and it counts as a late cancel.`
+  // Past the cutoff the outcome changes, so it's said before the member confirms. A late cancel counts as an absence,
+  // the same for either side, and others see it on the member's record.
 
   async function submit() {
     setIsSubmitting(true)
@@ -95,10 +88,10 @@ export default function CancelSessionModal({ session, mode, canOfferTimes, onClo
       )}
       {isLate && !isOfferingTimes ? (
         <p role="note" className="mt-3 rounded-lg bg-coral-soft p-3 text-sm text-ink">
-          <span className="font-semibold">Less than {CANCEL_CUTOFF_HOURS} hours to go.</span> {lateLine}
+          <span className="font-semibold">Less than {CANCEL_CUTOFF_HOURS} hours to go.</span> A late cancel counts against your reliability.
         </p>
       ) : (
-        !isOfferingTimes && creditLine && <p className="mt-3 text-sm text-muted">{creditLine}</p>
+        !isOfferingTimes && <p className="mt-3 text-sm text-muted">It's free to cancel now, and {firstName}'s time opens up for others.</p>
       )}
       {/* Only true when there's no chat yet; members who already talk keep their chat. */}
       {isOfferingTimes && !session.conversationExists && <p className="mt-3 text-sm text-muted">Chat stays locked until {firstName} accepts, unless you already have another session together.</p>}

@@ -1,4 +1,5 @@
 import { useId } from 'react'
+import { FIELD } from './surfaces'
 
 interface TextFieldProps {
   label: string
@@ -11,7 +12,7 @@ interface TextFieldProps {
 }
 
 const FIELD_CLASSES =
-  'mt-2 w-full rounded-lg border border-line bg-surface px-3 py-2 text-base font-normal outline-none transition placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/25 sm:text-sm'
+  `mt-2 w-full px-3 py-2 text-base font-normal placeholder:text-muted sm:text-sm ${FIELD}`
 
 export default function TextField({ label, value, onChange, maxLength, placeholder, rows }: TextFieldProps) {
   const counterId = useId()

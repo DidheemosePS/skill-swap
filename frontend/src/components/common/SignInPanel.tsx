@@ -3,7 +3,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { useToast } from '../../hooks/useToast'
 import { PROVIDER_NAMES } from '../../services/settingsService'
 import type { SocialProvider } from '../../types'
-import BrandMark from './BrandMark'
+import BrandBar from './BrandBar'
 import ProviderIcon from './ProviderIcon'
 
 const PROVIDERS: SocialProvider[] = ['google', 'github']
@@ -42,23 +42,23 @@ export default function SignInPanel({ returnTo, error }: SignInPanelProps) {
   }
 
   return (
-    // The brand sits out of the flow, so the panel centres on the browser window itself
-    // rather than on the space left under the brand row (which read as pushed down).
-    <main className="relative flex min-h-dvh flex-col justify-center px-4 py-20 sm:px-8">
+    // The app's bar on top (wordmark on the page lines), the panel centred in the space under it.
+    <>
+    <BrandBar />
+    <main className="flex min-h-[calc(100dvh-73px)] flex-col justify-center px-4 py-16 sm:px-8">
       <title>Sign in · Skill Swap</title>
-      <div className="absolute top-6 left-4 sm:left-8">
-        <BrandMark />
-      </div>
       <div className="mx-auto w-full max-w-sm">
-        {/* The logo's two circles, large: the swap is the whole idea, so it is the one picture on the page. */}
-        <svg aria-hidden="true" viewBox="0 0 64 40" className="h-10 w-16 text-ink">
-          <circle cx="20" cy="20" r="18" fill="currentColor" />
-          <circle cx="44" cy="20" r="17" fill="none" stroke="currentColor" strokeWidth="3" />
-        </svg>
-        <h1 className="mt-6 text-3xl font-semibold text-balance text-ink">Sign in to Skill Swap</h1>
+        {/* The board in miniature: four tiles, the black one for what's next. The one picture on the page. */}
+        <span aria-hidden="true" className="grid size-12 grid-cols-2 gap-1">
+          <span className="rounded-md bg-next" />
+          <span className="rounded-md bg-blush" />
+          <span className="rounded-md bg-mint" />
+          <span className="rounded-md bg-lemon" />
+        </span>
+        <h1 className="mt-6 text-4xl font-normal text-balance text-ink">Sign in to Skill Swap</h1>
         <p className="mt-2 text-pretty text-muted">Teach what you know, learn what you don't. One hour at a time.</p>
         {error && (
-          <p role="alert" className="mt-6 rounded-xl bg-danger-soft px-4 py-3 text-sm text-pretty text-danger">
+          <p role="alert" className="mt-6 rounded-md bg-danger-soft px-4 py-3 text-sm text-pretty text-danger">
             {SIGN_IN_ERRORS[error] ?? DEFAULT_SIGN_IN_ERROR}
           </p>
         )}
@@ -71,7 +71,7 @@ export default function SignInPanel({ returnTo, error }: SignInPanelProps) {
               disabled={pending !== null}
               aria-busy={pending === provider}
               onClick={() => handleSignIn(provider)}
-              className="relative inline-flex min-h-12 items-center justify-center rounded-xl border border-line bg-surface px-5 text-sm font-medium text-ink outline-none transition hover:border-muted hover:bg-canvas focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 motion-reduce:transform-none"
+              className="relative inline-flex min-h-12 items-center justify-center rounded-[8px] border border-line bg-surface px-5 text-[15px] font-medium text-ink outline-none transition duration-180 ease-kit hover:-translate-y-px hover:border-muted focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:translate-y-px active:scale-[0.985] disabled:cursor-not-allowed disabled:translate-y-0 disabled:opacity-60 motion-reduce:transform-none"
             >
               <span className="absolute left-4"><ProviderIcon provider={provider} /></span>
               {pending === provider ? 'Signing in…' : `Continue with ${PROVIDER_NAMES[provider]}`}
@@ -79,8 +79,9 @@ export default function SignInPanel({ returnTo, error }: SignInPanelProps) {
           ))}
         </div>
 
-        <p className="mt-6 text-sm text-pretty text-muted">New here? Signing in creates your account, and your first credit is on us.</p>
+        <p className="mt-6 text-sm text-pretty text-muted">New here? Signing in creates your account. Skill Swap is free.</p>
       </div>
     </main>
+    </>
   )
 }
