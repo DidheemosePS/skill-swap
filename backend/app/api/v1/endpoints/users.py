@@ -1,5 +1,5 @@
 from fastapi import APIRouter
-from app.schemas.user import CurrentUser, OnboardingRequest, OnboardingResponse
+from app.schemas.user import CurrentUser, OnboardingRequest
 from app.api.v1.deps import CurrentUserDep
 from app.core.engine import SessionDep
 from app.services.user import complete_onboarding
@@ -15,6 +15,6 @@ async def read_users_me(
     return current_user
 
 
-@users.post("/users/me/onboarding", response_model=OnboardingResponse)
+@users.post("/users/me/onboarding", response_model=CurrentUser)
 async def onboard(body: OnboardingRequest, current_user: CurrentUserDep, session: SessionDep):
     return await complete_onboarding(session, current_user, body)

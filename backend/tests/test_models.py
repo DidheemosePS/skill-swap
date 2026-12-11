@@ -6,7 +6,6 @@ from app.models.chat import Conversation, Message, MessageKind
 from app.models.skill import Skill
 from app.models.swap_request import SwapRequest, SwapType
 from app.models.user import User
-from app.models.wallet import Wallet
 
 HOUR = datetime(2026, 12, 1, 18, tzinfo=timezone.utc)
 
@@ -60,14 +59,5 @@ def test_check_constraints_match_stored_enum_names(in_rollback):
         await rejects(session, Message(conversation_id=conversation.id, sender_id=a.id, kind=MessageKind.TEXT))
         await rejects(session, SwapRequest(swap_type=SwapType.ONE_WAY, return_skill_id=other.id, **common))
         await rejects(session, SwapRequest(swap_type=SwapType.TWO_WAY, **common))
-
-    in_rollback(body)
-
-
-def test_a_wallet_cannot_go_negative(in_rollback):
-    async def body(session):
-        user, _ = await two_users(session)
-        await rejects(session, Wallet(user_id=user.id, credits=-1))
-        await rejects(session, Wallet(user_id=user.id, escrow_credits=-1))
 
     in_rollback(body)

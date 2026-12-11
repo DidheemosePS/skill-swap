@@ -6,15 +6,15 @@ from sqlmodel import Field, SQLModel
 
 class SessionStatus(str, Enum):
     CONFIRMED = "confirmed"
-    # The end time has passed. The attendance records already decide the outcome; credit moves 24 hours
+    # The end time has passed. The attendance records already decide the outcome; it settles 24 hours
     # after the end, or at once when both members confirm.
     AWAITING_SETTLEMENT = "awaiting_settlement"
     COMPLETED = "completed"
-    # A member raised a concern in the 24-hour window; credit stays held until an admin decides.
+    # A member raised a concern in the 24-hour window; it stays unsettled until an admin decides.
     DISPUTED = "disputed"
     # One member never joined (absent_user_id says who).
     NO_SHOW_CONFIRMED = "no_show_confirmed"
-    # Neither joined: any credit goes back to the learner and both are marked absent.
+    # Neither joined: both are marked absent.
     MUTUAL_NO_SHOW = "mutual_no_show"
     CANCELLED = "cancelled"
 

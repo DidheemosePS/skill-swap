@@ -47,14 +47,6 @@ export function fetchRequestedSessions(): Promise<RequestedSession[]> {
   return mockRequest('requested-sessions', requested, [])
 }
 
-export function fetchUpcomingSessions(): Promise<UpcomingSession[]> {
-  const upcoming = mockSessions
-    .filter((session) => session.status === 'confirmed' && getSessionEndMs(session) > Date.now())
-    .flatMap(withPartner)
-    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt))
-  return mockRequest('sessions', upcoming, [])
-}
-
 // The soonest confirmed session with this peer that hasn't ended, so a profile can offer Join for it.
 export function getNextSession(peerId: string): Session | null {
   return (

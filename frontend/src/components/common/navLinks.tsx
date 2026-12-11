@@ -29,8 +29,3 @@ export function countWords(key: NavCountKey | undefined, count: number) {
   if (!key || count <= 0) return undefined
   return `${count} unread`
 }
-
-export function countLabel(label: string, key: NavCountKey | undefined, count: number) {
-  const words = countWords(key, count)
-  return words && `${label}, ${words}`
-}

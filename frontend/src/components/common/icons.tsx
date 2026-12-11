@@ -19,20 +19,3 @@ export function ShieldIcon({ className = 'size-4' }: IconProps) {
     </svg>
   )
 }
-
-export function GiftIcon({ className = 'size-4' }: IconProps) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2.5 6h11v2.5h-11zM3.5 8.5v5h9v-5M8 6v7.5M8 6S6.75 2.75 5 3.25 5.5 6 8 6zm0 0s1.25-3.25 3-2.75S10.5 6 8 6z" />
-    </svg>
-  )
-}
-
-export function SidebarIcon({ className = 'size-4' }: IconProps) {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <rect x="1.75" y="2.75" width="12.5" height="10.5" rx="2" />
-      <path d="M6 2.75v10.5" />
-    </svg>
-  )
-}

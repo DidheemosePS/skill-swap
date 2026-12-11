@@ -9,14 +9,14 @@ CANCEL_CUTOFF = timedelta(hours=2)
 # An ended session settles this long after its end, unless both members press Confirm now first.
 SETTLE_WINDOW = timedelta(hours=24)
 
-# A held slot (and its escrowed credit) is released after this, or at the cancel cutoff if that comes first.
+# A held slot is released after this, or at the cancel cutoff if that comes first.
 HOLD_DURATION = timedelta(hours=48)
 
 # The Join button opens this long before the start.
 JOIN_WINDOW = timedelta(minutes=10)
 
 # Every session is one hour.
-SESSION_LENGTH = timedelta(minutes=60)
+SESSION_DURATION = timedelta(minutes=60)
 
 # Request notes, counter notes and concern reasons.
 MAX_NOTE_LENGTH = 200

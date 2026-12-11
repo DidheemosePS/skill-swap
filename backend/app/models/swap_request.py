@@ -45,8 +45,7 @@ class SwapRequest(SQLModel, table=True):
     cancelled_by: Optional[int] = Field(default=None, foreign_key="users.id", nullable=True)
     cancel_reason: Optional[str] = Field(default=None, nullable=True)
     cancelled_at: Optional[datetime] = Field(default=None, nullable=True, sa_type=DateTime(timezone=True))
-    # A booked session called off without new times less than 2 hours before the start. It moves a
-    # learner's credit to the teacher and counts as one absence for is_reliable. The API returns it as cancellation.late.
+    # A booked session called off without new times less than 2 hours before the start. It counts as one absence for is_reliable. The API returns it as cancellation.late.
     is_late_cancel: bool = Field(default=False, nullable=False)
     has_alternatives: bool = Field(default=False, nullable=False)
     expires_at: Optional[datetime] = Field(default=None, index=True, sa_type=DateTime(timezone=True))

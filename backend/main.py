@@ -1,5 +1,5 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from sqlalchemy import text
 from app.api.v1.router import api_router
 from app.core.engine import SessionDep, engine
@@ -19,4 +19,5 @@ async def health_check(session: SessionDep):
         result = await session.exec(text("SELECT 1"))
         return {"status": "healthy", "database": "connected", "result": result.first()[0]}
     except Exception as e:
-        return {"status": "unhealthy", "error": str(e)}
+        # 503, not 200, so a load balancer stops sending traffic when the database is down.
+        raise HTTPException(503, {"status": "unhealthy", "error": str(e)})

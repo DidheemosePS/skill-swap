@@ -12,7 +12,7 @@ auth = APIRouter(prefix="/auth", tags=["authentication"])
 # It's a GET because it's a page the browser opens, not a call the app makes, and it changes nothing
 # that matters: it only sets two short-lived cookies. `return_to` is where the member lands afterwards.
 @auth.get("/{provider}/login")
-def google_login(provider: Literal["google", "github"], return_to: str = "/dashboard"):
+def login(provider: Literal["google", "github"], return_to: str = "/dashboard"):
     # GitHub is a placeholder until it's built; 501 tells the frontend plainly instead of quietly using Google.
     # Any provider outside the Literal is refused with 422 before this runs.
     if provider == "github":
@@ -23,7 +23,7 @@ def google_login(provider: Literal["google", "github"], return_to: str = "/dashb
 # cancelled). Google always returns with a GET, so this has to be one. This URL is REDIRECT_URI in .env
 # and must also be listed in the Google Cloud console.
 @auth.get("/callback")
-async def google_auth_callback(request: Request, session: SessionDep, code: str = None, state: str = None, error: str = None):
+async def google_auth_callback(request: Request, session: SessionDep, code: str | None = None, state: str | None = None, error: str | None = None):
     return await google_auth.google_auth_callback(request, session, code, state, error)
 
 # Ends the session on this device. Why POST when sign-in is a GET:

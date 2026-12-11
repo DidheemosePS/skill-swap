@@ -103,7 +103,7 @@ def google_login(return_to: str):
     return redirect
 
 # Step 3: Google has sent the browser back. Each check below fails safe, back to the login page.
-async def google_auth_callback(request: Request, session: SessionDep, code: str = None, state: str = None, error: str = None):
+async def google_auth_callback(request: Request, session: SessionDep, code: str | None = None, state: str | None = None, error: str | None = None):
     
     # The member cancelled at Google, or Google refused.
     if error:

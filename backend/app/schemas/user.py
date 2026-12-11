@@ -39,13 +39,3 @@ class OnboardingRequest(BaseModel):
                 seen_custom_names.add(normalized_name)
 
         return self
-
-class WalletRead(BaseModel):
-    credits: int
-    escrow_credits: int
-    hours_taught: int = 0
-    hours_learned: int = 0
-
-class OnboardingResponse(BaseModel):
-    is_onboarded: bool
-    wallet: WalletRead
