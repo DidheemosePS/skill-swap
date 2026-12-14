@@ -6,8 +6,8 @@ import { isMockEmpty, mockRequest } from './mockClient'
 // Re-exported so callers keep importing it from the auth service.
 export { UnauthorizedError }
 
-// GET /users/me as the backend sends it (snake_case, numeric id).
-interface MeResponse {
+// GET /users/me as the backend sends it (snake_case, numeric id). Onboarding answers with the same shape.
+export interface MeResponse {
   id: number
   name: string
   avatar_url: string | null
@@ -40,12 +40,11 @@ function persistSession(signedIn: boolean) {
 // shared user, not per response, so finishing onboarding sticks for the rest of the visit.
 if (isMockEmpty('me')) mockCurrentUser.isOnboarded = false
 
+// shortcut: the id stays a string while the mock fixtures use string ids; every type moves to number in Phase 8.
+export const toCurrentUser = (me: MeResponse): CurrentUser => ({ id: String(me.id), name: me.name, avatarUrl: me.avatar_url, isOnboarded: me.is_onboarded })
+
 export async function fetchCurrentUser(): Promise<CurrentUser> {
-  if (isRealApi) {
-    const me = await apiRequest<MeResponse>('/users/me')
-    // shortcut: the id stays a string while the mock fixtures use string ids; every type moves to number in Phase 8.
-    return { id: String(me.id), name: me.name, avatarUrl: me.avatar_url, isOnboarded: me.is_onboarded }
-  }
+  if (isRealApi) return toCurrentUser(await apiRequest<MeResponse>('/users/me'))
   const { id, name, avatarUrl, isOnboarded } = mockCurrentUser
   const user = await mockRequest('me', { id, name, avatarUrl, isOnboarded })
   if (!isSignedIn) throw new UnauthorizedError()

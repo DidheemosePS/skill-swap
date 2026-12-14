@@ -1,6 +1,7 @@
 import { CURRENT_USER_ID, mockCurrentUser, mockSessions } from '../data/mockData'
 import { NEW_MEMBER_RECORD, recordOf } from '../data/mock/records'
 import type { MemberRecord } from '../types'
+import { apiRequest, isRealApi } from './apiClient'
 import { mockRequest } from './mockClient'
 import { runSessionChecks } from './sessionActions'
 
@@ -30,8 +31,29 @@ export function getMyRecord(): MemberRecord {
 
 export const getRecord = (userId: string) => (userId === CURRENT_USER_ID ? getMyRecord() : recordOf(userId))
 
+// GET /users/me/record as the backend sends it.
+interface RecordResponse {
+  sessions_taught: number
+  sessions_learned: number
+  no_shows: number
+  late_cancels: number
+  attendance_rate: number | null
+  is_reliable: boolean
+}
+
 // Runs the session checks first, so a session that just settled already counts.
-export function fetchMyRecord(): Promise<MemberRecord> {
+export async function fetchMyRecord(): Promise<MemberRecord> {
+  if (isRealApi) {
+    const record = await apiRequest<RecordResponse>('/users/me/record')
+    return {
+      sessionsTaught: record.sessions_taught,
+      sessionsLearned: record.sessions_learned,
+      noShows: record.no_shows,
+      lateCancels: record.late_cancels,
+      attendanceRate: record.attendance_rate,
+      isReliable: record.is_reliable,
+    }
+  }
   runSessionChecks()
   return mockRequest('record', getMyRecord(), NEW_MEMBER_RECORD)
 }
