@@ -170,3 +170,13 @@ def test_connect_then_disconnect_then_connect_again(api):
         assert len(await github_accounts(session)) == 1
     api(body)
 
+
+
+def test_a_sign_in_after_an_unfinished_connect_is_not_treated_as_a_connect(api):
+    async def body(client, session):
+        await sign_in(client, session)
+        await client.get(START)  # starts a connect and leaves the intent cookie behind
+        assert client.cookies.get("oauth_intent") == "connect"
+        await client.get("/api/v1/auth/github/login")
+        assert client.cookies.get("oauth_intent") is None
+    api(body)

@@ -24,7 +24,9 @@ def set_cookies(response):
 def test_without_pkce_the_login_is_unchanged():
     response = flow.begin_login("/sessions", build_url)
     assert "code_challenge" not in response.headers["location"]
-    assert set(set_cookies(response)) == {"oauth_state", "return_to"}
+    # oauth_intent is only cleared, never set, so a leftover connect can't turn this sign-in into a link.
+    assert set(set_cookies(response)) == {"oauth_state", "return_to", "oauth_intent"}
+    assert any(c.startswith("oauth_intent=") and "Max-Age=0" in c for c in response.headers.getlist("set-cookie"))
 
 
 def test_with_pkce_the_url_carries_the_challenge_and_the_verifier_is_kept_in_a_cookie():
@@ -74,4 +76,5 @@ def test_connect_marks_the_flow_with_an_intent_cookie():
     response = flow.begin_login("/settings?tab=account", build_url, connect=True)
     cookies = set_cookies(response)
     assert cookies["oauth_intent"] == "connect"
-    assert "oauth_intent" not in set_cookies(flow.begin_login("/", build_url))
+    login_cookies = flow.begin_login("/", build_url).headers.getlist("set-cookie")
+    assert any(c.startswith("oauth_intent=") and "Max-Age=0" in c for c in login_cookies)

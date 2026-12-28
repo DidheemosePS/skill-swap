@@ -71,6 +71,9 @@ def begin_login(return_to: str, authorize_url: Callable[..., str], pkce: bool = 
     redirect = RedirectResponse(url=url, status_code=303)
     for key, value in cookies.items():
         redirect.set_cookie(key=key, value=value, httponly=True, secure=IS_PRODUCTION, samesite="lax", max_age=300)
+    if not connect:
+        # An unfinished connect leaves its intent cookie for up to 5 minutes; a new sign-in must not inherit it.
+        redirect.delete_cookie("oauth_intent", httponly=True, samesite="lax", secure=IS_PRODUCTION)
     return redirect
 
 
