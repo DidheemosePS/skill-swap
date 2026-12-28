@@ -54,7 +54,7 @@ def test_start_goes_to_the_provider_with_the_connect_intent(api, provider, host)
         assert urlparse(r.headers["location"]).netloc == host
         assert r.cookies["oauth_intent"] == "connect"
         assert r.cookies["return_to"].strip('"') == "/settings?tab=account"
-        # A connect must let the member pick which account to link.
+        # The member must be able to pick which account to link.
         assert parse_qs(urlparse(r.headers["location"]).query)["prompt"] == ["select_account"]
     api(body)
 
@@ -185,8 +185,8 @@ def test_a_sign_in_after_an_unfinished_connect_is_not_treated_as_a_connect(api):
 
 
 @pytest.mark.parametrize("provider", ["github", "google"])
-def test_a_normal_login_does_not_force_the_account_picker(api, provider):
+def test_a_normal_login_also_shows_the_account_picker(api, provider):
     async def body(client, session):
         r = await client.get(f"/api/v1/auth/{provider}/login")
-        assert "prompt" not in parse_qs(urlparse(r.headers["location"]).query)
+        assert parse_qs(urlparse(r.headers["location"]).query)["prompt"] == ["select_account"]
     api(body)

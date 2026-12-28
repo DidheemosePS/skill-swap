@@ -30,10 +30,10 @@ jwts_client = jwt.PyJWKClient(GOOGLE_JWKS_URL)
 logger = logging.getLogger(__name__)
 
 
-def _authorize_url(state: str, pick_account: bool = False) -> str:
+def _authorize_url(state: str) -> str:
     """Build Google's authorize URL, asking only for the member's id, name, email and photo.
 
-    `pick_account` forces Google's account chooser, so a connect can use a different Google account.
+    `prompt=select_account` always shows Google's account chooser, so a member can sign in or connect with any account.
     """
     params = {
         "response_type": "code",
@@ -41,15 +41,14 @@ def _authorize_url(state: str, pick_account: bool = False) -> str:
         "scope": "openid email profile",
         "redirect_uri": GOOGLE_REDIRECT_URI,
         "state": state,
+        "prompt": "select_account",
     }
-    if pick_account:
-        params["prompt"] = "select_account"
     return f"https://accounts.google.com/o/oauth2/v2/auth?{urlencode(params)}"
 
 
 def google_login(return_to: str, connect: bool = False):
     """Redirect the browser to Google's sign-in page and set the short-lived login cookies."""
-    return flow.begin_login(return_to, lambda state: _authorize_url(state, pick_account=connect), connect=connect)
+    return flow.begin_login(return_to, _authorize_url, connect=connect)
 
 
 async def google_auth_callback(request: Request, session: SessionDep, code: str | None = None, state: str | None = None, error: str | None = None):
