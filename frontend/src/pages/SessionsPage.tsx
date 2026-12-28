@@ -30,9 +30,11 @@ type Dialog = { kind: 'cancel' | 'reschedule' | 'review'; session: SessionDetail
 // History grows forever; the latest few answer "what happened lately", the rest wait behind one button.
 const HISTORY_SHOWN = 5
 
-// Everything in view at once: the agenda of what's coming on the left (the session starting now joins from its
-// own row), and beside it what just ended (settling, or with an admin) above the history. No visible title: the
-// nav names the page. Phones stack the side column under the agenda.
+/**
+ * Everything in view at once: the agenda of what's coming on the left (the session starting now joins from its
+ * own row), and beside it what just ended (settling, or with an admin) above the history. No visible title: the
+ * nav names the page. Phones stack the side column under the agenda.
+ */
 export default function SessionsPage() {
   const { id: myId } = useCurrentUser()
   const page = useSessionsPage()

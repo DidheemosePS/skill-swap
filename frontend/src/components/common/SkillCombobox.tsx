@@ -27,7 +27,7 @@ function getEmptyMessage(searchName: string, isAlreadyAdded: boolean) {
   return 'You have added every available skill.'
 }
 
-// Implements the ARIA combobox pattern: focus stays in the input while arrows move the highlight.
+/** Implements the ARIA combobox pattern: focus stays in the input while arrows move the highlight. */
 export default function SkillCombobox({ label, placeholder, skills, blocked, addedSkills, onSelect }: SkillComboboxProps) {
   const baseId = useId()
   const [query, setQuery] = useState('')

@@ -11,9 +11,11 @@ const MAX_SHOWN = 3
 // rendered on <body> would show but ignore clicks; rendered inside the dialog, its buttons work.
 const topDialog = () => [...document.querySelectorAll<HTMLDialogElement>('dialog:modal')].at(-1) ?? null
 
-// Failed actions report here instead of inside the form or card that sent them, so every failure reads the same
-// way and survives the dialog closing. They sit at the top centre, clear of the save bar, composer, phone tabs
-// and dialog footers. The stack is a manual popover, which puts it in the top layer above the dialog's content.
+/**
+ * Failed actions report here instead of inside the form or card that sent them, so every failure reads the same
+ * way and survives the dialog closing. They sit at the top centre, clear of the save bar, composer, phone tabs
+ * and dialog footers. The stack is a manual popover, which puts it in the top layer above the dialog's content.
+ */
 export default function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastItem[]>([])
   const [host, setHost] = useState<HTMLDialogElement | null>(null)

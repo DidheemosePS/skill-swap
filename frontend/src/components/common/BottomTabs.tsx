@@ -3,8 +3,10 @@ import { countWords, NAV_LINKS } from './navLinks'
 import type { NavCountKey } from './navLinks'
 import NavCount from './NavCount'
 
-// Phones keep the four places in thumb reach at the bottom, so the header is a single row. The body gets
-// matching bottom padding in globals.css (via data-bottom-tabs), so no page content hides behind it.
+/**
+ * Phones keep the four places in thumb reach at the bottom, so the header is a single row. The body gets
+ * matching bottom padding in globals.css (via data-bottom-tabs), so no page content hides behind it.
+ */
 export default function BottomTabs({ counts }: { counts: Record<NavCountKey, number> }) {
   const { pathname } = useLocation()
   const [params] = useSearchParams()

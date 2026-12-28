@@ -7,8 +7,10 @@ import { useToast } from './useToast'
 
 export type SettleTarget = { session: SessionDetail; step: SettleStep }
 
-// Which dialog is open over a thread, plus the fetch each one needs first. The settle drawer and the booking
-// form both load data before opening, so the button that opens them shows it's busy and a failure is said.
+/**
+ * Which dialog is open over a thread, plus the fetch each one needs first. The settle drawer and the booking
+ * form both load data before opening, so the button that opens them shows it's busy and a failure is said.
+ */
 export function useThreadDialogs(peerId: string, settling: ConversationSummary['settling']) {
   const [counterRequest, setCounterRequest] = useState<SwapRequest | null>(null)
   const [settle, setSettle] = useState<SettleTarget | null>(null)

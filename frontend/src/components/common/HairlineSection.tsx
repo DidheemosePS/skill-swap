@@ -9,8 +9,10 @@ interface HairlineSectionProps {
   className?: string
 }
 
-// A page section as the app draws them (Sessions, the profile): a heading row on a hairline, then its content. No
-// panel around it, so pages read as lists, like Messages and the Dashboard.
+/**
+ * A page section as the app draws them (Sessions, the profile): a heading row on a hairline, then its content. No
+ * panel around it, so pages read as lists, like Messages and the Dashboard.
+ */
 export default function HairlineSection({ id, title, meta, children, className = '' }: HairlineSectionProps) {
   return (
     <section aria-labelledby={id} className={className}>

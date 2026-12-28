@@ -14,7 +14,7 @@ function withPartner(session: Session): UpcomingSession[] {
   return partner && skillName ? [{ ...session, partner, skillName, isTeaching }] : []
 }
 
-// Pending sessions stay out: their time isn't settled yet, so they live on the request card in Messages.
+/** Pending sessions stay out: their time isn't settled yet, so they live on the request card in Messages. */
 export function fetchMySessions(): Promise<SessionDetail[]> {
   runSessionChecks()
   const sessions = mockSessions
@@ -29,8 +29,10 @@ export function fetchMySessions(): Promise<SessionDetail[]> {
   return mockRequest('my-sessions', structuredClone(sessions), [])
 }
 
-// Open requests either way, so the agenda can show times that are asked for but not booked yet.
-// The real API reads these from GET /swap-requests?status=pending.
+/**
+ * Open requests either way, so the agenda can show times that are asked for but not booked yet.
+ * The real API reads these from GET /swap-requests?status=pending.
+ */
 export function fetchRequestedSessions(): Promise<RequestedSession[]> {
   const now = Date.now()
   const requested = mockMessages.flatMap((message): RequestedSession[] => {
@@ -47,7 +49,7 @@ export function fetchRequestedSessions(): Promise<RequestedSession[]> {
   return mockRequest('requested-sessions', requested, [])
 }
 
-// The soonest confirmed session with this peer that hasn't ended, so a profile can offer Join for it.
+/** The soonest confirmed session with this peer that hasn't ended, so a profile can offer Join for it. */
 export function getNextSession(peerId: string): Session | null {
   return (
     mockSessions
@@ -61,12 +63,12 @@ export function getNextSession(peerId: string): Session | null {
   )
 }
 
-// Its start time alone, used to tell members they're already booked.
+/** Its start time alone, used to tell members they're already booked. */
 export const getNextSessionAt = (peerId: string): string | null => getNextSession(peerId)?.startsAt ?? null
 
 const LIVE_OR_COMPLETED: SessionStatus[] = ['confirmed', 'awaiting_settlement', 'disputed', 'completed']
 
-// Keeps chat open: a cancelled session doesn't lock members who have another session or a finished one.
+/** Keeps chat open: a cancelled session doesn't lock members who have another session or a finished one. */
 export const hasSessionHistoryWith = (peerId: string) =>
   mockSessions.some(
     (session) =>

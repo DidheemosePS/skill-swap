@@ -1,7 +1,9 @@
 import type { SocialProvider } from '../../types'
 
-// The sign-in providers' own marks, drawn as they publish them (Google's four colours, GitHub's Invertocat), so
-// "Continue with Google" looks like it does everywhere else on the web.
+/**
+ * The sign-in providers' own marks, drawn as they publish them (Google's four colours, GitHub's Invertocat), so
+ * "Continue with Google" looks like it does everywhere else on the web.
+ */
 export default function ProviderIcon({ provider, className = 'size-5' }: { provider: SocialProvider; className?: string }) {
   if (provider === 'google') {
     return (

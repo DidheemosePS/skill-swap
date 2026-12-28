@@ -7,8 +7,10 @@ import { useDebounce } from './useDebounce'
 
 const SEARCH_DEBOUNCE_MS = 300
 
-// The URL is the source of truth, so filtered views can be shared. Only the search box keeps local
-// state, because it must update on every keystroke while the URL and fetch wait for a pause.
+/**
+ * The URL is the source of truth, so filtered views can be shared. Only the search box keeps local
+ * state, because it must update on every keystroke while the URL and fetch wait for a pause.
+ */
 export function useExploreFilters() {
   const [searchParams, setSearchParams] = useSearchParams()
   const filters = parseExploreFilters(searchParams)

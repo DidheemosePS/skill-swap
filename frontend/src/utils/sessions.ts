@@ -37,7 +37,7 @@ export const getSettlesAtMs = (session: Pick<Session, 'startsAt' | 'durationMinu
 const wasPresent = (session: Pick<Session, 'attendance' | 'startsAt' | 'durationMinutes'>, userId: string) =>
   session.attendance.some((record) => record.userId === userId && Date.parse(record.joinedAt) < getSessionEndMs(session))
 
-// The outcome the attendance records show. Members never report each other; this is the whole rule.
+/** The outcome the attendance records show. Members never report each other; this is the whole rule. */
 export function getExpectedOutcome(session: Pick<Session, 'attendance' | 'startsAt' | 'durationMinutes' | 'teacherId' | 'learnerId'>): SessionOutcome {
   const teacher = wasPresent(session, session.teacherId)
   const learner = wasPresent(session, session.learnerId)
@@ -47,21 +47,21 @@ export function getExpectedOutcome(session: Pick<Session, 'attendance' | 'starts
   return 'mutual_no_show'
 }
 
-// After the cutoff a cancel is late: it counts as an absence on the canceller's record.
+/** After the cutoff a cancel is late: it counts as an absence on the canceller's record. */
 export const isLateCancel = (startsAt: string, now: number) => Date.parse(startsAt) - now < CANCEL_CUTOFF_MS
 
-// A confirmed session that has ended needs an outcome, even if the server hasn't said so yet.
+/** A confirmed session that has ended needs an outcome, even if the server hasn't said so yet. */
 export function getSessionPhase({ status, startsAt, durationMinutes }: Pick<Session, 'status' | 'startsAt' | 'durationMinutes'>, now: number): SessionStatus {
   return status === 'confirmed' && now >= getSessionEndMs({ startsAt, durationMinutes }) ? 'awaiting_settlement' : status
 }
 
-// A one-way learner can only cancel. Anyone who teaches in the session can also offer new times.
+/** A one-way learner can only cancel. Anyone who teaches in the session can also offer new times. */
 export const canOfferAlternatives = ({ teacherId, swapType }: Pick<Session, 'teacherId' | 'swapType'>, userId: string) =>
   teacherId === userId || swapType === 'two_way'
 
 const SOON_MINUTES = 60
 
-// The session the dashboard should lead with: joinable now, or starting within the hour.
+/** The session the dashboard should lead with: joinable now, or starting within the hour. */
 export function getImminentSession<T extends Pick<Session, 'startsAt' | 'durationMinutes'>>(sessions: T[], now: number): T | null {
   return (
     sessions.find((session) => {
@@ -71,8 +71,10 @@ export function getImminentSession<T extends Pick<Session, 'startsAt' | 'duratio
   )
 }
 
-// The statement's totals for the History heading: completed sessions taught and learned. A two-way swap
-// teaches both ways, so it counts on both sides.
+/**
+ * The statement's totals for the History heading: completed sessions taught and learned. A two-way swap
+ * teaches both ways, so it counts on both sides.
+ */
 export function getHistoryTotals(sessions: Pick<Session, 'status' | 'teacherId' | 'learnerId' | 'returnSkillId'>[], userId: string) {
   const completed = sessions.filter((session) => session.status === 'completed')
   return {

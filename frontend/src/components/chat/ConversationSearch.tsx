@@ -6,7 +6,7 @@ interface SearchFieldProps {
   onQuery: (query: string) => void
 }
 
-// Finding a thread by person, skill or message, at the top of the list it filters.
+/** Finding a thread by person, skill or message, at the top of the list it filters. */
 export function ConversationSearchField({ query, onQuery }: SearchFieldProps) {
   return (
     <label role="search" className="flex h-10 w-full items-center gap-2 rounded-[8px] bg-ink/[0.045] px-3 focus-within:ring-2 focus-within:ring-accent">
@@ -40,7 +40,7 @@ const VIEWS: { value: InboxFilter; label: string }[] = [
   { value: 'unread', label: 'Unread' },
 ]
 
-// The views over the list as underlined tabs. Each count sits beside its view; All needs none.
+/** The views over the list as underlined tabs. Each count sits beside its view; All needs none. */
 export function ConversationFilters({ filter, onFilter, counts }: FiltersProps) {
   const tabs = VIEWS.map((view) => ({ ...view, count: view.value === 'all' ? undefined : counts[view.value] }))
   return <UnderlineTabs label="Show" tabs={tabs} value={filter} onChange={onFilter} />

@@ -14,7 +14,7 @@ const TabLabels = ({ labels }: { labels: string[] }) => (
   </div>
 )
 
-// The Dashboard's shape: the greeting, the seven-day strip (today in black), the two lists, the record band.
+/** The Dashboard's shape: the greeting, the seven-day strip (today in black), the two lists, the record band. */
 export function DashboardSkeleton() {
   return (
     <>
@@ -35,7 +35,7 @@ export function DashboardSkeleton() {
   )
 }
 
-// Explore below its search and toggles: the count line, then the first section of people.
+/** Explore below its search and toggles: the count line, then the first section of people. */
 export function ExploreResultsSkeleton() {
   // A section heading, then one row of the people grid: face, name, line, tag, rating and button per cell.
   return (

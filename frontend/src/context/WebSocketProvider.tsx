@@ -7,7 +7,7 @@ import type { SocketStatus } from './WebSocketContext'
 
 const MOCK_CONNECT_MS = 300
 
-// One connection for the whole app, so messages reach the navbar bell on every page.
+/** One connection for the whole app, so messages reach the navbar bell on every page. */
 export default function WebSocketProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<SocketStatus>('connecting')
   const listeners = useRef(new Set<(event: ChatEvent) => void>())

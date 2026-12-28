@@ -15,7 +15,7 @@ interface SwapPairProps {
 
 const MARK = { xs: 'size-4 -mx-1 [&_svg]:size-2.5', sm: 'size-5 -mx-1 [&_svg]:size-3', md: 'size-6 -mx-2 [&_svg]:size-3.5', lg: 'size-7 -mx-2 [&_svg]:size-4' }
 
-// The product's signature: the two people in a swap, overlapped around a small exchange mark.
+/** The product's signature: the two people in a swap, overlapped around a small exchange mark. */
 export default function SwapPair({ me, partner, size = 'sm', ringClass = 'ring-surface' }: SwapPairProps) {
   const ring = `rounded-full ${size === 'xs' ? 'ring-2' : 'ring-[3px]'} ${ringClass}`
   return (

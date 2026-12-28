@@ -40,7 +40,7 @@ function persistSession(signedIn: boolean) {
 // shared user, not per response, so finishing onboarding sticks for the rest of the visit.
 if (isMockEmpty('me')) mockCurrentUser.isOnboarded = false
 
-// shortcut: the id stays a string while the mock fixtures use string ids; every type moves to number in Phase 8.
+/** shortcut: the id stays a string while the mock fixtures use string ids; every type moves to number in Phase 8. */
 export const toCurrentUser = (me: MeResponse): CurrentUser => ({ id: String(me.id), name: me.name, avatarUrl: me.avatar_url, isOnboarded: me.is_onboarded })
 
 export async function fetchCurrentUser(): Promise<CurrentUser> {
@@ -51,8 +51,10 @@ export async function fetchCurrentUser(): Promise<CurrentUser> {
   return user
 }
 
-// The real app sends the browser to GET /auth/{provider}/login; after the provider, the backend's callback
-// sets the session cookie and returns the browser to `returnTo`. The mock skips the round trip.
+/**
+ * The real app sends the browser to GET /auth/{provider}/login; after the provider, the backend's callback
+ * sets the session cookie and returns the browser to `returnTo`. The mock skips the round trip.
+ */
 export async function signIn(provider: SocialProvider, returnTo = '/dashboard'): Promise<void> {
   if (isRealApi) {
     // The backend answers 501 for GitHub until it's built; failing here shows a toast instead of a raw error page.

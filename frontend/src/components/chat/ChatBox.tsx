@@ -31,7 +31,7 @@ interface ChatBoxProps {
 const NEAR_BOTTOM_PX = 80
 const SESSION_MS = 3_600_000
 
-// Key this by conversation ID, so scroll position, unread marker and live messages reset between threads.
+/** Key this by conversation ID, so scroll position, unread marker and live messages reset between threads. */
 export default function ChatBox({ conversation, skillNames, highlightRequestId, nextNeedsReply, onChanged }: ChatBoxProps) {
   const { id: myId } = useCurrentUser()
   const { peer, settling } = conversation

@@ -5,8 +5,10 @@ import { formatSlotTime } from '../../utils/timeSlots'
 import JoinMeetingButton from '../schedule/JoinMeetingButton'
 import { swapTitle } from '../schedule/sessionLabels'
 
-// The session starting within the hour, at the top of today's black cell: the swap, its time and the minutes
-// left, then Join once the room opens. The minutes update quietly every 15 seconds, so nothing ticks for attention.
+/**
+ * The session starting within the hour, at the top of today's black cell: the swap, its time and the minutes
+ * left, then Join once the room opens. The minutes update quietly every 15 seconds, so nothing ticks for attention.
+ */
 export default function WeekNextSession({ session }: { session: UpcomingSession & { returnSkillName?: string | null } }) {
   const now = useNow(15_000)
   const msUntilStart = Date.parse(session.startsAt) - now

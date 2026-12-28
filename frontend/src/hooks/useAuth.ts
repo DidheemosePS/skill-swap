@@ -8,7 +8,7 @@ export function useAuth() {
   return value
 }
 
-// For anything rendered behind AuthGate, where a member is always signed in.
+/** For anything rendered behind AuthGate, where a member is always signed in. */
 export function useCurrentUser(): CurrentUser {
   const { user } = useAuth()
   if (!user) throw new Error('useCurrentUser must be used behind AuthGate')

@@ -6,7 +6,7 @@ interface Offset {
   minutes?: number
 }
 
-// Mock dates are relative to now so countdowns and the 10-minute join window always work.
+/** Mock dates are relative to now so countdowns and the 10-minute join window always work. */
 export function fromNow({ days = 0, hours = 0, minutes = 0 }: Offset): string {
   const totalMinutes = days * 24 * 60 + hours * 60 + minutes
   const ms = Date.now() + totalMinutes * MINUTE_MS
@@ -17,8 +17,10 @@ export function fromNow({ days = 0, hours = 0, minutes = 0 }: Offset): string {
 
 const WEEKDAY_INDEX = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6 } as const
 
-// The next given weekday at an hour (UTC, the mock members' timezone), at least a day ahead, so a booked
-// session lands inside the weekly hours its members show on their profiles.
+/**
+ * The next given weekday at an hour (UTC, the mock members' timezone), at least a day ahead, so a booked
+ * session lands inside the weekly hours its members show on their profiles.
+ */
 export function nextWeekly(day: keyof typeof WEEKDAY_INDEX, hour: number): string {
   const date = new Date()
   date.setUTCHours(hour, 0, 0, 0)

@@ -9,8 +9,10 @@ interface SettingsPanelProps {
   children: ReactNode
 }
 
-// One settings group as a row of the settings page: what it is on the left (title, one hint, an optional link), the
-// controls on the right, a hairline under it. No card, so the page reads like the app's other lists.
+/**
+ * One settings group as a row of the settings page: what it is on the left (title, one hint, an optional link), the
+ * controls on the right, a hairline under it. No card, so the page reads like the app's other lists.
+ */
 export default function SettingsPanel({ id, title, hint, aside, children }: SettingsPanelProps) {
   return (
     <section aria-labelledby={id} className="grid gap-x-10 gap-y-4 border-b border-line py-7 lg:grid-cols-[14rem_minmax(0,1fr)]">

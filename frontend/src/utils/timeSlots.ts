@@ -34,7 +34,7 @@ function zonedTimeToMs(wallClockMs: number, timeZone: string): number {
   return wallClockMs - getZoneOffsetMs(timeZone, new Date(firstGuess))
 }
 
-// Turns a member's recurring weekly hours into real start times, as ISO strings, soonest first.
+/** Turns a member's recurring weekly hours into real start times, as ISO strings, soonest first. */
 export function getUpcomingSlots({ timezone, slots }: WeeklyAvailability, now: number, days = 14): string[] {
   const { year, month, day } = getZoneParts(timezone, new Date(now))
   const todayMs = Date.UTC(year, month - 1, day)
@@ -71,8 +71,10 @@ function overlapsSlot(slotStart: string, range: BusyTime): boolean {
 
 export const getSlotEnd = (startsAt: string) => new Date(Date.parse(startsAt) + HOUR_MS).toISOString()
 
-// A hold lasts 48 hours, or until the cancellation cutoff before the session if that comes first, so a silent
-// mentor can't block a time forever and a late answer can't book a session with no free-cancel window.
+/**
+ * A hold lasts 48 hours, or until the cancellation cutoff before the session if that comes first, so a silent
+ * mentor can't block a time forever and a late answer can't book a session with no free-cancel window.
+ */
 export function getHoldExpiry(startsAt: string, now: number): string {
   return new Date(Math.min(now + HOLD_HOURS * HOUR_MS, Date.parse(startsAt) - CANCEL_CUTOFF_MS)).toISOString()
 }
@@ -80,7 +82,7 @@ export function getHoldExpiry(startsAt: string, now: number): string {
 export const isHoldActive = ({ expiresAt }: SlotHold, now: number) =>
   expiresAt === null || Date.parse(expiresAt) > now
 
-// The member's own clashes win, because that's the reason that matters most to them.
+/** The member's own clashes win, because that's the reason that matters most to them. */
 export function classifySlots(starts: string[], mentorHolds: SlotHold[], myBusyTimes: BusyTime[], now: number): PeerSlot[] {
   const active = mentorHolds.filter((hold) => isHoldActive(hold, now))
   const matchingHold = (startsAt: string) =>
@@ -111,8 +113,10 @@ export const getCustomSlotRange = (now: number) => ({
   max: toDateTimeInputValue(now + CUSTOM_SLOT_MAX_DAYS * DAY_MS),
 })
 
-// A member's weekly hours restated in the viewer's timezone, so a profile grid, its overlay and the
-// booking picker all speak one clock. Built from the real upcoming starts, so offsets and day changes are exact.
+/**
+ * A member's weekly hours restated in the viewer's timezone, so a profile grid, its overlay and the
+ * booking picker all speak one clock. Built from the real upcoming starts, so offsets and day changes are exact.
+ */
 export function toViewerWeek(availability: WeeklyAvailability, now: number): WeeklyAvailability {
   const timezone = getViewerTimezone()
   const format = new Intl.DateTimeFormat('en-GB', { timeZone: timezone, weekday: 'short', hour: '2-digit', hourCycle: 'h23' })

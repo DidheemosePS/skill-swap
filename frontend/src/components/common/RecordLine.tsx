@@ -6,7 +6,7 @@ interface RecordLineProps {
   className?: string
 }
 
-// The requester's record, shown wherever a request is answered (dashboard card, request dialog).
+/** The requester's record, shown wherever a request is answered (dashboard card, request dialog). */
 export default function RecordLine({ record, className = '' }: RecordLineProps) {
   return <p className={`figures text-sm text-muted ${className}`}>{describeRecord(record)}</p>
 }

@@ -11,8 +11,10 @@ interface InfoTipProps {
   align?: 'start' | 'end'
 }
 
-// Explanations live here instead of on the page: hover or focus shows them, and a tap pins them open on
-// phones, where there is no hover. The text stays in the DOM, so it's also the icon's accessible description.
+/**
+ * Explanations live here instead of on the page: hover or focus shows them, and a tap pins them open on
+ * phones, where there is no hover. The text stays in the DOM, so it's also the icon's accessible description.
+ */
 export default function InfoTip({ label, children, align = 'start' }: InfoTipProps) {
   const [isPinned, setIsPinned] = useState(false)
   const [isHovered, setIsHovered] = useState(false)

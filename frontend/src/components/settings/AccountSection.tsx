@@ -25,7 +25,7 @@ const Mark = ({ provider }: { provider: SocialProvider }) => (
   <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface"><ProviderIcon provider={provider} /></span>
 )
 
-// Three plain questions: how do I sign in, what do members see, and am I signed in here.
+/** Three plain questions: how do I sign in, what do members see, and am I signed in here. */
 export default function AccountSection({ accounts, isDirty, onToggle, onAccountsChange }: AccountSectionProps) {
   const { signOut } = useAuth()
   const navigate = useNavigate()

@@ -11,8 +11,10 @@ export type AgendaItem =
 
 const HISTORY = new Set(['completed', 'cancelled', 'no_show_confirmed', 'mutual_no_show'])
 
-// Sorts every session into the page's order: the one to join, what's settling, what an admin is reviewing,
-// what's coming, and the settled history. Kept out of the page so the page stays layout.
+/**
+ * Sorts every session into the page's order: the one to join, what's settling, what an admin is reviewing,
+ * what's coming, and the settled history. Kept out of the page so the page stays layout.
+ */
 export function useSessionsPage() {
   const sessions = useAsyncData(fetchMySessions)
   const requests = useAsyncData(fetchRequestedSessions)

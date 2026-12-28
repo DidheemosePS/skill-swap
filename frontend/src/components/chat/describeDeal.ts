@@ -1,7 +1,7 @@
 import type { SwapRequest } from '../../types'
 import { describeRecord } from '../../utils/records'
 
-// Who teaches what, said as an offer while pending and as fact once booked, plus a short deal line.
+/** Who teaches what, said as an offer while pending and as fact once booked, plus a short deal line. */
 export function describeDeal(request: SwapRequest, myId: string, firstName: string, skillNames: Map<string, string>) {
   const skill = skillNames.get(request.skillId) ?? 'a skill'
   const returnSkill = request.returnSkillId ? (skillNames.get(request.returnSkillId) ?? 'a skill') : null

@@ -18,8 +18,10 @@ interface ExploreToolbarProps {
 
 const tool = 'inline-flex h-11 shrink-0 items-center gap-1.5 rounded text-[14px] font-medium text-ink outline-none hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent'
 
-// The deal most members choose by, as the app's underlined tabs; Sort and Filters at the same line's end. Two
-// pieces on one hairline (each draws its own), so the Filters popover isn't clipped by the tabs' sideways scroll.
+/**
+ * The deal most members choose by, as the app's underlined tabs; Sort and Filters at the same line's end. Two
+ * pieces on one hairline (each draws its own), so the Filters popover isn't clipped by the tabs' sideways scroll.
+ */
 export default function ExploreToolbar({ filters, onChange, filterCount, panel, onOpenSheet }: ExploreToolbarProps) {
   const [isOpen, setIsOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)

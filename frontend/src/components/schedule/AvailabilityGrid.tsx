@@ -39,7 +39,7 @@ function buildRows(hours: number[], isUsed: (hour: number) => boolean) {
   return rows
 }
 
-// Read-only, so it's a plain table: there's nothing to focus, and screen readers can navigate it.
+/** Read-only, so it's a plain table: there's nothing to focus, and screen readers can navigate it. */
 export default function AvailabilityGrid({ availability, overlay, onPick }: AvailabilityGridProps) {
   const theirKeys = new Set(availability.slots.map(slotKey))
   const yourKeys = new Set(overlay?.availability.slots.map(slotKey) ?? [])

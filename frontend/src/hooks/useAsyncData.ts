@@ -8,8 +8,10 @@ interface SettledRequest<T> {
   hasFailed: boolean
 }
 
-// The fetcher must be stable (outside the component, or useCallback): a new one triggers a refetch.
-// Previous data stays available during a refetch, so a search can dim results rather than blank them.
+/**
+ * The fetcher must be stable (outside the component, or useCallback): a new one triggers a refetch.
+ * Previous data stays available during a refetch, so a search can dim results rather than blank them.
+ */
 export function useAsyncData<T>(fetcher: () => Promise<T>) {
   const [data, setData] = useState<T | null>(null)
   const [settled, setSettled] = useState<SettledRequest<T> | null>(null)

@@ -6,11 +6,11 @@ import { mockRequest } from './mockClient'
 import { getMyRecord } from './recordService'
 import { getPeerSlots, holdRequestTimes } from './slotService'
 
-// A request stays open while any of its times can still be accepted.
+/** A request stays open while any of its times can still be accepted. */
 export const getRequestExpiry = (slots: string[], now: number) =>
   slots.map((slot) => getHoldExpiry(slot, now)).sort().at(-1) ?? null
 
-// Someone else took a proposed time after the picker loaded. Maps to a 409 from the real API.
+/** Someone else took a proposed time after the picker loaded. Maps to a 409 from the real API. */
 export class SlotTakenError extends Error {}
 
 export function getOrCreateConversation(peerId: string, now: string): Conversation {
@@ -21,8 +21,10 @@ export function getOrCreateConversation(peerId: string, now: string): Conversati
   return conversation
 }
 
-// Writes to the mock arrays so the request is still there when other pages read them.
-// The real backend does all of this in one transaction behind POST /swap-requests.
+/**
+ * Writes to the mock arrays so the request is still there when other pages read them.
+ * The real backend does all of this in one transaction behind POST /swap-requests.
+ */
 export async function createSwapRequest(payload: CreateSwapRequestPayload): Promise<CreateSwapRequestResult> {
   await mockRequest('swap-request', null)
   // Checked again on send: the picker's data can be out of date by the time someone submits.

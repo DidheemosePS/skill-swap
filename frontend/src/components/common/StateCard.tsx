@@ -16,9 +16,11 @@ interface StateCardProps {
 
 const TONES: Record<StateTone, string> = { card: 'bg-card', inset: 'bg-surface', plain: '' }
 
-// The one shape every empty and error state takes: a small mark, one line (and at most one more), one way
-// forward, in a compact centred card. Same as Recommended's "No new free swaps yet". It reads its container,
-// not the viewport: in a narrow column (the Messages list, a side panel) it stacks rather than squeezing the line.
+/**
+ * The one shape every empty and error state takes: a small mark, one line (and at most one more), one way
+ * forward, in a compact centred card. Same as Recommended's "No new free swaps yet". It reads its container,
+ * not the viewport: in a narrow column (the Messages list, a side panel) it stacks rather than squeezing the line.
+ */
 export default function StateCard({ visual, title, description, action, tone = 'card', role, stacked = false }: StateCardProps) {
   const row = stacked ? '' : '@md:flex-row @md:gap-x-4 @md:text-left'
   return (

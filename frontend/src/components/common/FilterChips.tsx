@@ -5,8 +5,10 @@ interface FilterChipsProps<T extends string> {
   onChange: (value: T) => void
 }
 
-// One choice from a short list, shown as chips so every option is visible without opening a menu.
-// The fieldset names the group for screen readers; aria-pressed marks the chosen chip.
+/**
+ * One choice from a short list, shown as chips so every option is visible without opening a menu.
+ * The fieldset names the group for screen readers; aria-pressed marks the chosen chip.
+ */
 export default function FilterChips<T extends string>({ label, value, options, onChange }: FilterChipsProps<T>) {
   return (
     <fieldset>

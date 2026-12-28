@@ -5,8 +5,10 @@ import { apiRequest, isRealApi } from './apiClient'
 import { mockRequest } from './mockClient'
 import { runSessionChecks } from './sessionActions'
 
-// The current user's record, worked out from the mock sessions so it moves as sessions settle.
-// The real backend computes the same thing behind GET /users/me/record.
+/**
+ * The current user's record, worked out from the mock sessions so it moves as sessions settle.
+ * The real backend computes the same thing behind GET /users/me/record.
+ */
 export function getMyRecord(): MemberRecord {
   const mine = mockSessions.filter((session) => [session.teacherId, session.learnerId].includes(CURRENT_USER_ID))
   const completed = mine.filter((session) => session.status === 'completed')
@@ -41,7 +43,7 @@ interface RecordResponse {
   is_reliable: boolean
 }
 
-// Runs the session checks first, so a session that just settled already counts.
+/** Runs the session checks first, so a session that just settled already counts. */
 export async function fetchMyRecord(): Promise<MemberRecord> {
   if (isRealApi) {
     const record = await apiRequest<RecordResponse>('/users/me/record')

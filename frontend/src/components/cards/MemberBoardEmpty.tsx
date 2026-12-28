@@ -22,7 +22,7 @@ function filterName(key: NearMiss['key'], filters: ExploreFilters) {
   return 'Reliable Swappers'
 }
 
-// Names the cause: a skill nobody teaches, or the one filter that ruled everyone out, with a one-tap way back.
+/** Names the cause: a skill nobody teaches, or the one filter that ruled everyone out, with a one-tap way back. */
 export default function MemberBoardEmpty({ filters, onChange, hasActiveFilters, onClearFilters }: MemberBoardEmptyProps) {
   const search = filters.skill
   const hasOtherFilters = filters.type !== 'all' || filters.day !== 'any' || filters.rating !== 'any' || filters.reliable

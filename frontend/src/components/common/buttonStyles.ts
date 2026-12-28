@@ -10,6 +10,6 @@ const VARIANTS: Record<ButtonVariant, string> = {
   onNext: 'bg-accent text-white hover:bg-accent-strong focus-visible:ring-white focus-visible:ring-offset-next',
 }
 
-// Shared with links styled as buttons, such as Join meeting.
+/** Shared with links styled as buttons, such as Join meeting. */
 export const getButtonClasses = (variant: ButtonVariant = 'primary', className = '') =>
   `inline-flex min-h-11 items-center justify-center gap-2 rounded-[8px] px-6 text-[15px] font-medium whitespace-nowrap transition duration-180 ease-kit outline-none hover:-translate-y-px focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 active:translate-y-px active:scale-[0.985] disabled:cursor-not-allowed disabled:translate-y-0 disabled:scale-100 motion-reduce:transform-none motion-reduce:transition-none ${VARIANTS[variant]} ${className}`

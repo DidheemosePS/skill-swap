@@ -21,8 +21,10 @@ interface MatchFeedProps {
 // The Dashboard suggests a few; Explore has everyone.
 const MAX_SHOWN = 4
 
-// New people only (started ones live in the lists beside), one kind at a time: two-way swaps first, one-way
-// sessions one tab away, and Explore at the row's end for everyone else.
+/**
+ * New people only (started ones live in the lists beside), one kind at a time: two-way swaps first, one-way
+ * sessions one tab away, and Explore at the row's end for everyone else.
+ */
 export default function MatchFeed({ matches, status, onRetry, onRequest, primaryTop }: MatchFeedProps) {
   const fresh = matches.filter((match) => !isInProgress(match))
   const twoWay = fresh.filter((match) => match.swapType === 'two_way')

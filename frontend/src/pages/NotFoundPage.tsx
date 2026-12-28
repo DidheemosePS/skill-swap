@@ -19,8 +19,10 @@ function EmptySeats() {
   )
 }
 
-// Catch-all for unknown URLs. It sits outside AuthGate so visitors see it too, and
-// the actions adapt: members go back to their home base, visitors to the landing.
+/**
+ * Catch-all for unknown URLs. It sits outside AuthGate so visitors see it too, and
+ * the actions adapt: members go back to their home base, visitors to the landing.
+ */
 export default function NotFoundPage() {
   const { user } = useAuth()
   const { pathname } = useLocation()

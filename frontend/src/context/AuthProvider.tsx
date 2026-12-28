@@ -5,8 +5,10 @@ import type { CurrentUser, SocialProvider } from '../types'
 import { AuthContext } from './AuthContext'
 import type { AuthStatus } from './AuthContext'
 
-// Holds the signed-in member for the whole app. Pages read it through useAuth or useCurrentUser
-// instead of importing the mock user, so the backend can supply it later without page changes.
+/**
+ * Holds the signed-in member for the whole app. Pages read it through useAuth or useCurrentUser
+ * instead of importing the mock user, so the backend can supply it later without page changes.
+ */
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null)
   const [status, setStatus] = useState<AuthStatus>('loading')

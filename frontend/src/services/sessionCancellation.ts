@@ -53,7 +53,7 @@ function offerAlternatives(session: Session, actorId: string, recipientId: strin
   return message
 }
 
-// Exported with an actor so the mock can also show the other member calling off a session.
+/** Exported with an actor so the mock can also show the other member calling off a session. */
 export function cancelSessionAs(sessionId: string, actorId: string, reason: string, alternatives: string[]) {
   const now = new Date().toISOString()
   const session = mockSessions.find((item) => item.id === sessionId)

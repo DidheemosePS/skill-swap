@@ -17,7 +17,7 @@ function getReviews(subjectId: string): ProfileReview[] {
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
 }
 
-// Null means no such member, which the page shows differently from a failed request.
+/** Null means no such member, which the page shows differently from a failed request. */
 export function fetchMemberProfile(id: string): Promise<MemberProfile | null> {
   const user = allMembers().find((member) => member.id === id)
   const nextSession = user && user.id !== CURRENT_USER_ID ? getNextSession(user.id) : null

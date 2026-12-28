@@ -8,7 +8,7 @@ function describeJoin(records: AttendanceRecord[], userId: string) {
   return `Joined ${formatSlotDateTime(record.joinedAt)}, ${stay}`
 }
 
-// The meeting records an admin reviews, so members decide an outcome from the record rather than from memory.
+/** The meeting records an admin reviews, so members decide an outcome from the record rather than from memory. */
 export default function AttendanceSummary({ session }: { session: SessionDetail }) {
   const { partner, attendance, isTeaching, teacherId, learnerId } = session
   return (

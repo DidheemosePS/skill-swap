@@ -14,5 +14,5 @@ export const mockRecords: Record<string, MemberRecord> = {
   'user-ivo': { sessionsTaught: 6, sessionsLearned: 4, noShows: 1, lateCancels: 0, attendanceRate: 0.91, isReliable: false },
 }
 
-// Snapshot for a request fixture. The real API reads the record when the message is fetched.
+/** Snapshot for a request fixture. The real API reads the record when the message is fetched. */
 export const recordOf = (userId: string): MemberRecord => ({ ...(mockRecords[userId] ?? NEW_MEMBER_RECORD) })

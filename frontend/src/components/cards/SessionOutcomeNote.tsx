@@ -16,7 +16,7 @@ function Quote({ label, text }: { label: string; text: string }) {
   )
 }
 
-// What happened after a session ended, and where it stands, in the card's own words.
+/** What happened after a session ended, and where it stands, in the card's own words. */
 export default function SessionOutcomeNote({ session, now }: SessionOutcomeNoteProps) {
   const { id: myId } = useCurrentUser()
   const { partner, dispute, cancellation } = session

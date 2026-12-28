@@ -10,9 +10,11 @@ export interface NearMiss {
 
 const KEYS: NearMiss['key'][] = ['type', 'day', 'rating', 'reliable']
 
-// When filters rule everyone out, finds which single filter is to blame: how many members each one
-// would let back in if it were removed. Runs only for an empty result, so normal browsing costs nothing.
-// Null while it's still counting, so the empty state can say so instead of showing nothing.
+/**
+ * When filters rule everyone out, finds which single filter is to blame: how many members each one
+ * would let back in if it were removed. Runs only for an empty result, so normal browsing costs nothing.
+ * Null while it's still counting, so the empty state can say so instead of showing nothing.
+ */
 export function useNearMisses(filters: ExploreFilters, isEmpty: boolean): NearMiss[] | null {
   const [result, setResult] = useState<{ signature: string; misses: NearMiss[] } | null>(null)
   const active = KEYS.filter((key) => filters[key] !== DEFAULT_FILTERS[key])

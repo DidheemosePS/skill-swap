@@ -43,7 +43,7 @@ function getChipClasses(isUnavailable: boolean, isSelected: boolean, isBlocked: 
 
 const VISIBLE_DAYS = 3
 
-// Day first, then time: two weeks of chips at once was too many choices for one glance.
+/** Day first, then time: two weeks of chips at once was too many choices for one glance. */
 export default function TimeSlotPicker({ slots, selected, max, onToggle, sharedSlots = [] }: TimeSlotPickerProps) {
   const sharedKeys = new Set(sharedSlots.map(slotKey))
   const days = groupByDay(slots)

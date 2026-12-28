@@ -14,8 +14,10 @@ interface MatchRowProps {
 const namesFor = (skills: UserSkill[], ids: string[]) =>
   skills.filter(({ skill }) => ids.includes(skill.id)).map(({ skill }) => skill.name)
 
-// A person to swap with as one hairline row: face, name and rating, the trade in one sentence, one action.
-// The deal is said in words ("they want your Python", "nothing owed back") rather than a coloured tag.
+/**
+ * A person to swap with as one hairline row: face, name and rating, the trade in one sentence, one action.
+ * The deal is said in words ("they want your Python", "nothing owed back") rather than a coloured tag.
+ */
 export default function MatchRow({ match, onRequest, isPrimary }: MatchRowProps) {
   const { peer } = match
   const firstName = peer.name.split(' ')[0]

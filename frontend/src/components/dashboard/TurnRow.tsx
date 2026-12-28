@@ -14,8 +14,10 @@ interface TurnRowProps {
   action: ReactNode
 }
 
-// One row of the Dashboard's lists, drawn like a Messages row: face, who, one plain sentence, and the one action
-// on the right. Rows are parted by hairlines, never boxed. On a phone the action drops under the text.
+/**
+ * One row of the Dashboard's lists, drawn like a Messages row: face, who, one plain sentence, and the one action
+ * on the right. Rows are parted by hairlines, never boxed. On a phone the action drops under the text.
+ */
 export default function TurnRow({ name, peerId, avatarUrl, title, line, detail, action }: TurnRowProps) {
   return (
     <li className="grid grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3.5 gap-y-2.5 border-b border-line py-4 sm:grid-cols-[2.25rem_minmax(0,1fr)_auto]">

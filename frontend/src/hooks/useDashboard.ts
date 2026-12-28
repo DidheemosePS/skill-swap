@@ -12,7 +12,7 @@ export type NeedsYou =
 
 const firstName = (name: string) => name.split(' ')[0]
 
-// Everything the dashboard derives from sessions and matches, kept out of the page so it stays layout.
+/** Everything the dashboard derives from sessions and matches, kept out of the page so it stays layout. */
 export function useDashboard() {
   const matches = useAsyncData(fetchMatches)
   const sessions = useAsyncData(fetchMySessions)

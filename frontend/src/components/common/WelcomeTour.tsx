@@ -12,8 +12,10 @@ const STEPS = [
   { title: 'It settles itself', body: 'The meeting records who joined, and the outcome is final 24 hours after the session ends. If something went wrong, raise a concern before then.' },
 ]
 
-// A short welcome for new members, centred over the dashboard. Esc or Skip ends it; it never comes back
-// on its own (useWelcomeTour), and Settings can replay it.
+/**
+ * A short welcome for new members, centred over the dashboard. Esc or Skip ends it; it never comes back
+ * on its own (useWelcomeTour), and Settings can replay it.
+ */
 export default function WelcomeTour({ onClose }: { onClose: () => void }) {
   const me = useCurrentUser()
   const [step, setStep] = useState(0)

@@ -5,7 +5,7 @@ import { formatSlotDateTime, formatSlotTime } from '../../utils/timeSlots'
 const DAY_MS = 86_400_000
 const dayKey = (ms: number) => new Date(ms).toDateString()
 
-// "at 19:00 tomorrow" reads faster than a date, and the settle time is always within a day or two.
+/** "at 19:00 tomorrow" reads faster than a date, and the settle time is always within a day or two. */
 export function formatSettleTime(ms: number, now: number) {
   const iso = new Date(ms).toISOString()
   if (dayKey(ms) === dayKey(now)) return `at ${formatSlotTime(iso)} today`
@@ -20,8 +20,10 @@ function recordLine(outcome: ReturnType<typeof getExpectedOutcome>, iWasAbsent: 
   return iWasAbsent ? `It counts as your no-show ${when}.` : `It counts as ${first}'s no-show ${when}.`
 }
 
-// The outcome the attendance records show and when it's final, in one or two short sentences:
-// "You both joined. It counts as completed at 19:00 tomorrow."
+/**
+ * The outcome the attendance records show and when it's final, in one or two short sentences:
+ * "You both joined. It counts as completed at 19:00 tomorrow."
+ */
 export function getSettlingLine(session: SessionDetail, now: number) {
   const first = session.partner.name.split(' ')[0]
   const when = formatSettleTime(getSettlesAtMs(session), now)
@@ -33,7 +35,7 @@ export function getSettlingLine(session: SessionDetail, now: number) {
   return `${who} ${recordLine(outcome, iWasAbsent, first, when)}`
 }
 
-// Said after Confirm now: settled at once when the partner had confirmed already, otherwise still waiting.
+/** Said after Confirm now: settled at once when the partner had confirmed already, otherwise still waiting. */
 export function getConfirmedMessage(session: SessionDetail, settled: boolean, now: number) {
   const first = session.partner.name.split(' ')[0]
   if (!settled) return `Confirmed. It settles once ${first} confirms too, or ${formatSettleTime(getSettlesAtMs(session), now)}.`

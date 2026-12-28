@@ -14,7 +14,7 @@ interface ChatLockNoticeProps {
   isOpening: boolean
 }
 
-// Why the box is locked, said with the rule behind it, so the chat rules are learned here and not by guessing.
+/** Why the box is locked, said with the rule behind it, so the chat rules are learned here and not by guessing. */
 export default function ChatLockNotice({ access, peer, closedByMe, onRequest, isOpening }: ChatLockNoticeProps) {
   const firstName = peer.name.split(' ')[0]
   const COPY: Record<ChatLockNoticeProps['access'], { title: string; rule: string }> = {

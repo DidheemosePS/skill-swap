@@ -10,8 +10,10 @@ import { expireLapsedRequests } from './swapRequestActions'
 const MOCK_REPLY_MS = 2500
 const MOCK_REPLIES = ['Thanks, that works for me.', 'Good to know. See you then!', 'Let me take a look and get back to you.']
 
-// The live pending request with this peer, if any. Read at call time, so a request sent
-// this visit shows as pending after navigating back.
+/**
+ * The live pending request with this peer, if any. Read at call time, so a request sent
+ * this visit shows as pending after navigating back.
+ */
 export function getPendingRequest(peerId: string): SwapRequest | null {
   const message = mockMessages.find(
     (item) =>
@@ -23,7 +25,7 @@ export function getPendingRequest(peerId: string): SwapRequest | null {
   return message?.kind === 'swap_request' ? message.swapRequest : null
 }
 
-// Who sent it, so the dashboard knows whose turn it is.
+/** Who sent it, so the dashboard knows whose turn it is. */
 export function getPendingRequestFrom(peerId: string): 'me' | 'them' | null {
   const request = getPendingRequest(peerId)
   if (!request) return null
@@ -112,7 +114,7 @@ function scheduleMockReply(conversationId: string, peerId: string) {
   }, MOCK_REPLY_MS)
 }
 
-// Maps to a 403 from the real API. The UI hides the message box, but the server has to enforce this.
+/** Maps to a 403 from the real API. The UI hides the message box, but the server has to enforce this. */
 export class ChatLockedError extends Error {}
 
 export async function sendMessage(conversationId: string, peerId: string, draft: MessageDraft): Promise<Message> {

@@ -17,8 +17,10 @@ const first = (name: string) => name.split(' ')[0]
 const weekday = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
 const fullDate = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
 
-// One day of the week strip: its date, then what happens on it. Today is the black cell; a booked session is a
-// quiet note that opens Sessions, and times waiting on the member's answer are pink and open the request.
+/**
+ * One day of the week strip: its date, then what happens on it. Today is the black cell; a booked session is a
+ * quiet note that opens Sessions, and times waiting on the member's answer are pink and open the request.
+ */
 export default function WeekDayCell({ day, imminent, onOpenRequest }: WeekDayCellProps) {
   const { isToday } = day
   const sessions = day.sessions.filter((session) => session.id !== imminent?.id)

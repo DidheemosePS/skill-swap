@@ -4,8 +4,10 @@ import { useToast } from '../../hooks/useToast'
 import { useChatEvents } from '../../hooks/useWebSocket'
 import { fetchConversations } from '../../services/chatService'
 
-// Says when someone writes to the member anywhere in the app, except in the conversation they already have open.
-// Renders nothing itself; it turns socket messages into toasts with a Reply that opens the thread.
+/**
+ * Says when someone writes to the member anywhere in the app, except in the conversation they already have open.
+ * Renders nothing itself; it turns socket messages into toasts with a Reply that opens the thread.
+ */
 export default function MessageToasts() {
   const { id: myId } = useCurrentUser()
   const toast = useToast()

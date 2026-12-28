@@ -4,8 +4,10 @@ import type { SessionDetail, SessionStatus } from '../../types'
 // everyone else's in muted text, so the eye finds its own jobs first.
 export type StatusOwner = 'you' | 'others' | 'settled'
 
-// One status vocabulary for every ended session, shared by Settling, Under review and Past, so a
-// session reads the same wherever it sits and two rows with the same partner can't be confused.
+/**
+ * One status vocabulary for every ended session, shared by Settling, Under review and Past, so a
+ * session reads the same wherever it sits and two rows with the same partner can't be confused.
+ */
 export function getSessionStatus(session: SessionDetail, phase: SessionStatus, myId: string): { label: string; owner: StatusOwner } {
   const first = session.partner.name.split(' ')[0]
   switch (phase) {

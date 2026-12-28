@@ -20,8 +20,10 @@ interface RequestDialogProps {
 const quietClasses =
   'inline-flex min-h-11 items-center rounded px-1 text-sm font-semibold text-muted outline-none hover:text-ink hover:underline focus-visible:ring-2 focus-visible:ring-accent sm:mr-auto'
 
-// Everything about one pending request in one place, so the inbox row needs only a single verb.
-// A request to the member is answered here (pick a time, or decline); one they sent can be withdrawn here.
+/**
+ * Everything about one pending request in one place, so the inbox row needs only a single verb.
+ * A request to the member is answered here (pick a time, or decline); one they sent can be withdrawn here.
+ */
 export default function RequestDialog({ match, onClose, onDone }: RequestDialogProps) {
   const firstName = match.peer.name.split(' ')[0]
   const request = match.pendingRequest

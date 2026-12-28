@@ -4,7 +4,7 @@ type ChatListener = (event: ChatEvent) => void
 
 const listeners = new Set<ChatListener>()
 
-// Stands in for the WebSocket. The mock services call emit where the server would push an event.
+/** Stands in for the WebSocket. The mock services call emit where the server would push an event. */
 export function connectChatSocket(listener: ChatListener): () => void {
   listeners.add(listener)
   return () => listeners.delete(listener)

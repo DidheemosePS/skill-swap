@@ -25,7 +25,7 @@ function requestLine({ pendingRequest, swapType, peer }: MatchRecommendation, di
   return swapType === 'two_way' ? `Wants to swap ${skill} with you` : `Wants to learn ${skill} from you`
 }
 
-// Replies owed. Settling sessions aren't here: they settle on their own and get their own quiet card.
+/** Replies owed. Settling sessions aren't here: they settle on their own and get their own quiet card. */
 export function needsYouItems(incoming: MatchRecommendation[]): InboxItem[] {
   return incoming.map((match): InboxItem => ({
     key: match.id,
@@ -37,7 +37,7 @@ export function needsYouItems(incoming: MatchRecommendation[]): InboxItem[] {
   }))
 }
 
-// A concern an admin is deciding, then requests sent.
+/** A concern an admin is deciding, then requests sent. */
 export function waitingItems(waitingSessions: SessionDetail[], outgoing: MatchRecommendation[]): InboxItem[] {
   return [
     ...waitingSessions.map((session): InboxItem => ({

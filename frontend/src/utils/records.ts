@@ -2,8 +2,10 @@ import type { MemberRecord } from '../types'
 
 const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`
 
-// The requester's record in one line, so whoever answers a request can judge it at a glance.
-// It replaces any price: the MVP is free, and acceptance rests on this.
+/**
+ * The requester's record in one line, so whoever answers a request can judge it at a glance.
+ * It replaces any price: the MVP is free, and acceptance rests on this.
+ */
 export function describeRecord({ sessionsTaught, sessionsLearned, noShows, lateCancels }: MemberRecord) {
   if (sessionsTaught + sessionsLearned + noShows + lateCancels === 0) return 'New member · no sessions yet'
   const parts = [`Taught ${sessionsTaught}`, `Learned ${sessionsLearned}`]

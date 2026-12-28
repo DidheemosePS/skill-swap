@@ -25,11 +25,13 @@ function LoginSkeleton() {
   )
 }
 
-// The dedicated sign-in route. A visitor sees the panel; someone already signed in is
-// sent on immediately — back to the private page they were trying to open (AuthGate
-// passes it in router state) or to their home base. Signing in updates the auth
-// context, which re-renders this page into that same redirect, so the return trip
-// needs no extra wiring in the panel itself.
+/**
+ * The dedicated sign-in route. A visitor sees the panel; someone already signed in is
+ * sent on immediately — back to the private page they were trying to open (AuthGate
+ * passes it in router state) or to their home base. Signing in updates the auth
+ * context, which re-renders this page into that same redirect, so the return trip
+ * needs no extra wiring in the panel itself.
+ */
 export default function LoginPage() {
   const { user, status } = useAuth()
   const location = useLocation()

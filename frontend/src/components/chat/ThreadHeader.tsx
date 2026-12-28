@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import type { User } from '../../types'
 import Avatar from '../common/Avatar'
 
-// Who the thread is with and a way back to the list on phones. Face, name and headline together open the profile.
+/** Who the thread is with and a way back to the list on phones. Face, name and headline together open the profile. */
 export default function ThreadHeader({ peer }: { peer: User }) {
   return (
     <header className="flex items-center gap-2 border-b border-line py-3 lg:pl-6">

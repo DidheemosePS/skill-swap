@@ -11,9 +11,11 @@ interface RecordBandProps {
   profileId: string
 }
 
-// The member's own record as one mint band at the foot of the page: the same figures others see on their
-// requests, as large numbers parted by hairlines, and the profile one tap away. Phones keep the three figures
-// side by side in equal columns, a little smaller, rather than wrapping the last onto its own line.
+/**
+ * The member's own record as one mint band at the foot of the page: the same figures others see on their
+ * requests, as large numbers parted by hairlines, and the profile one tap away. Phones keep the three figures
+ * side by side in equal columns, a little smaller, rather than wrapping the last onto its own line.
+ */
 export default function RecordBand({ record, status, onRetry, profileId }: RecordBandProps) {
   const isNew = record !== null && record.sessionsTaught + record.sessionsLearned === 0
   const figures = record && [

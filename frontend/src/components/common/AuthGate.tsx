@@ -4,8 +4,10 @@ import { useAuth } from '../../hooks/useAuth'
 import AlertBanner from './AlertBanner'
 import RouteSkeleton from './RouteSkeleton'
 
-// Decides what every route shows before its page: a loader, a redirect to /login, or a redirect that
-// keeps members and onboarding in step. Pages behind it can rely on a signed-in, onboarded member.
+/**
+ * Decides what every route shows before its page: a loader, a redirect to /login, or a redirect that
+ * keeps members and onboarding in step. Pages behind it can rely on a signed-in, onboarded member.
+ */
 export default function AuthGate({ children }: { children: ReactNode }) {
   const { user, status, refresh } = useAuth()
   const { pathname, search } = useLocation()

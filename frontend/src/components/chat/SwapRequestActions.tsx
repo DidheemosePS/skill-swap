@@ -22,8 +22,10 @@ function getActionError(cause: unknown) {
   return "We couldn't update this request. Please try again."
 }
 
-// Pick one of their times and Accept, suggest others, or close it. Closing can't be undone, so it takes a
-// second, explicit click that says what happens to the times.
+/**
+ * Pick one of their times and Accept, suggest others, or close it. Closing can't be undone, so it takes a
+ * second, explicit click that says what happens to the times.
+ */
 export default function SwapRequestActions({ request, isMyTurn, peerFirstName, onPlum, onUpdated, onCounter }: SwapRequestActionsProps) {
   const [now] = useState(() => Date.now())
   const acceptable = request.proposedSlots.filter((slot) => isSlotAcceptable(slot, now))

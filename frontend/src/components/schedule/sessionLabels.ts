@@ -6,8 +6,10 @@ interface Deal {
   isTeaching: boolean
 }
 
-// What happens in a session, said from the member's side in the right tense ("You teach Python, Bea teaches
-// Spanish" ahead of time, "You taught Dina Python" afterwards), so a row never needs a separate role label.
+/**
+ * What happens in a session, said from the member's side in the right tense ("You teach Python, Bea teaches
+ * Spanish" ahead of time, "You taught Dina Python" afterwards), so a row never needs a separate role label.
+ */
 export function describeDeal({ partnerName, skillName, returnSkillName = null, isTeaching }: Deal, tense: 'ahead' | 'past' | 'called_off' | 'neutral'): string {
   const first = partnerName.split(' ')[0]
   // Until it's settled as having happened, an ended session is named by subject only: "taught" would
@@ -23,8 +25,10 @@ export function describeDeal({ partnerName, skillName, returnSkillName = null, i
   return returnSkillName ? `${main}, ${first} ${isTeaching ? 'teaches' : 'learns'} ${returnSkillName}` : main
 }
 
-// A session's name as the swap itself, for cards that show both faces: "Python for Spanish, with Bea",
-// "Teaching React to Ivo", "Learning UI Design from Faye".
+/**
+ * A session's name as the swap itself, for cards that show both faces: "Python for Spanish, with Bea",
+ * "Teaching React to Ivo", "Learning UI Design from Faye".
+ */
 export function swapTitle({ partnerName, skillName, returnSkillName = null, isTeaching }: Deal): string {
   const first = partnerName.split(' ')[0]
   if (returnSkillName) return isTeaching ? `${skillName} for ${returnSkillName}, with ${first}` : `${returnSkillName} for ${skillName}, with ${first}`

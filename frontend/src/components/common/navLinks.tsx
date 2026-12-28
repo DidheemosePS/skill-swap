@@ -22,9 +22,11 @@ export const NAV_LINKS: NavLinkItem[] = [
   { to: '/sessions', label: 'Sessions', icon: svg(<><rect x="4" y="5.5" width="16" height="14.5" rx="2" /><path d="M4 10h16M9 3.5v4M15 3.5v4" /></>) },
 ]
 
-// What a count means in words ("2 unread"). Expanded links say it as screen-reader text
-// after their visible label, so the spoken name starts with what's on screen; the icon-only rail and
-// its tooltip use the whole phrase ("Messages, 2 unread").
+/**
+ * What a count means in words ("2 unread"). Expanded links say it as screen-reader text
+ * after their visible label, so the spoken name starts with what's on screen; the icon-only rail and
+ * its tooltip use the whole phrase ("Messages, 2 unread").
+ */
 export function countWords(key: NavCountKey | undefined, count: number) {
   if (!key || count <= 0) return undefined
   return `${count} unread`

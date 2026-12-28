@@ -19,8 +19,10 @@ interface ThreadDialogsProps {
   onRequested: () => void
 }
 
-// Every step the thread can start (suggest times, settle a session, request again) opens here, over the
-// conversation, so acting on it never means leaving for another page.
+/**
+ * Every step the thread can start (suggest times, settle a session, request again) opens here, over the
+ * conversation, so acting on it never means leaving for another page.
+ */
 export default function ThreadDialogs({ peerId, peerFirstName, counterRequest, onCounterClose, onUpdated, settle, onSettleClose, onSettled, booking, onBookingClose, onRequested }: ThreadDialogsProps) {
   return (
     <>

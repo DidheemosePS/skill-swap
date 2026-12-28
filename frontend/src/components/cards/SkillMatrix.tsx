@@ -32,7 +32,7 @@ function SkillList({ title, skills, shared, sharedNote, emptyText }: { title: st
   )
 }
 
-// What they teach and want, as two ruled lists with levels; skills matching the viewer are underlined.
+/** What they teach and want, as two ruled lists with levels; skills matching the viewer are underlined. */
 export default function SkillMatrix({ teachSkills, learnSkills, teachesYou = [], learnsFromYou = [] }: SkillMatrixProps) {
   return (
     <div className="grid gap-5 sm:grid-cols-2">

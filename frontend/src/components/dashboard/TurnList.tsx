@@ -36,9 +36,11 @@ const EMPTY: Record<View, string> = {
 }
 const quietLink = 'inline-flex min-h-11 items-center rounded text-sm font-medium text-ink underline underline-offset-3 outline-none hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent lg:min-h-9'
 
-// The work, in three views: replies owed (Your turn), finished sessions settling on their own, and what waits on
-// other people. Settling is its own view because nothing there is owed, so Your turn matches the header's count.
-// It opens on the first view with something in it.
+/**
+ * The work, in three views: replies owed (Your turn), finished sessions settling on their own, and what waits on
+ * other people. Settling is its own view because nothing there is owed, so Your turn matches the header's count.
+ * It opens on the first view with something in it.
+ */
 export default function TurnList({ status, onRetry, needs, settling, waiting, myId, now, primaryFirst, onOpenRequest, onSettle }: TurnListProps) {
   const [picked, setPicked] = useState<View | null>(null)
   const view: View = picked ?? (needs.length > 0 ? 'you' : settling.length > 0 ? 'settling' : waiting.length > 0 ? 'theirs' : 'you')

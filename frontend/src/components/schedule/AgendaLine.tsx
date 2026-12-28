@@ -27,8 +27,10 @@ const quiet = 'rounded font-medium text-muted underline decoration-line-strong u
 const action = getButtonClasses('secondary', 'lg:min-h-9 lg:px-4')
 const linkAction = 'inline-flex min-h-11 items-center rounded text-sm font-medium text-ink underline underline-offset-3 outline-none hover:text-accent-strong focus-visible:ring-2 focus-visible:ring-accent lg:min-h-9'
 
-// One session in the agenda: its time, the swap's name, one quiet line and one action. A requested time is the
-// same row with its time greyed and a chip saying whose turn it is, until a time is agreed in Messages.
+/**
+ * One session in the agenda: its time, the swap's name, one quiet line and one action. A requested time is the
+ * same row with its time greyed and a chip saying whose turn it is, until a time is agreed in Messages.
+ */
 export default function AgendaLine({ item, label, now, isImminent, onReschedule, onCancel }: AgendaLineProps) {
   const me = useCurrentUser()
   const booked = item.kind === 'booked' ? item.session : null

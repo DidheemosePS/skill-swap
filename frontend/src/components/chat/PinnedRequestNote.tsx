@@ -31,9 +31,11 @@ interface PinnedRequestNoteProps {
 
 const SOON_MS = 60 * 60_000
 
-// The live request or booked session with this person, pinned above the thread, with any settling session as a
-// quiet row under it. Plum only when it's the member's move (reply, join); otherwise a one-row paper note that opens on demand,
-// so waiting threads keep the screen for the conversation.
+/**
+ * The live request or booked session with this person, pinned above the thread, with any settling session as a
+ * quiet row under it. Plum only when it's the member's move (reply, join); otherwise a one-row paper note that opens on demand,
+ * so waiting threads keep the screen for the conversation.
+ */
 export default function PinnedRequestNote({ request, sentAt, settling, peerName, peerAvatarUrl, skillNames, onUpdated, onCounter, onSettle, isOpeningSettle }: PinnedRequestNoteProps) {
   const me = useCurrentUser()
   const myId = me.id

@@ -9,8 +9,10 @@ import { getNextSessionAt } from './sessionService'
 const sharedSkillIds = (skills: UserSkill[], wanted: UserSkill[]) =>
   skills.filter(({ skill }) => wanted.some((other) => other.skill.id === skill.id)).map(({ skill }) => skill.id)
 
-// Two-way needs both sides to teach something the other wants. Anyone else can still be asked for a
-// one-way session, for any skill they teach, with nothing owed back.
+/**
+ * Two-way needs both sides to teach something the other wants. Anyone else can still be asked for a
+ * one-way session, for any skill they teach, with nothing owed back.
+ */
 export function getSwapOffer(peer: User): SwapOffer {
   const teachesYou = sharedSkillIds(peer.teachSkills, mockCurrentUser.learnSkills)
   const learnsFromYou = sharedSkillIds(peer.learnSkills, mockCurrentUser.teachSkills)
@@ -34,7 +36,7 @@ const SORTERS: Record<ExploreFilters['sort'], (a: User, b: User) => number> = {
   active: (a, b) => Date.parse(b.lastActiveAt) - Date.parse(a.lastActiveAt),
 }
 
-// The real backend does this filtering behind GET /users.
+/** The real backend does this filtering behind GET /users. */
 export function searchMembers(filters: ExploreFilters): Promise<DirectoryMember[]> {
   const skillKey = skillNameKey(filters.skill)
   const members = mockUsers

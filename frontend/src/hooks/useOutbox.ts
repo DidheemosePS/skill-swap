@@ -9,8 +9,10 @@ export interface OutboxItem {
   status: 'sending' | 'failed'
 }
 
-// Messages the member has sent that the server hasn't confirmed yet. They show in the thread at once with
-// their own state ("Sending…", "Couldn't send · Retry"), so a send is never silent and nothing typed is lost.
+/**
+ * Messages the member has sent that the server hasn't confirmed yet. They show in the thread at once with
+ * their own state ("Sending…", "Couldn't send · Retry"), so a send is never silent and nothing typed is lost.
+ */
 export function useOutbox(conversationId: string, peerId: string, onDelivered: (message: Message) => void) {
   const [items, setItems] = useState<OutboxItem[]>([])
 

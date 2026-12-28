@@ -19,7 +19,7 @@ const addSkill = (list: UserSkill[], skill: Skill, proficiency: Proficiency) => 
 const removeSkill = (list: UserSkill[], skillId: string) =>
   list.filter(({ skill }) => skill.id !== skillId)
 
-// Answers live here rather than in each step, so moving back and forward never loses them.
+/** Answers live here rather than in each step, so moving back and forward never loses them. */
 export function useOnboardingForm() {
   const navigate = useNavigate()
   const { updateUser } = useAuth()

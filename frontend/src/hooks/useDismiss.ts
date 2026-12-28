@@ -1,9 +1,11 @@
 import { useEffect } from 'react'
 import type { RefObject } from 'react'
 
-// Closes a popover on a press outside it, on Escape, or when keyboard focus leaves it. Escape hands focus
-// back to the button that opened it, so keyboard users aren't dropped on the page body. Listeners exist
-// only while it's open. Used by the avatar menu.
+/**
+ * Closes a popover on a press outside it, on Escape, or when keyboard focus leaves it. Escape hands focus
+ * back to the button that opened it, so keyboard users aren't dropped on the page body. Listeners exist
+ * only while it's open. Used by the avatar menu.
+ */
 export function useDismiss(ref: RefObject<HTMLElement | null>, isOpen: boolean, close: () => void, triggerRef?: RefObject<HTMLElement | null>) {
   useEffect(() => {
     if (!isOpen) return

@@ -3,8 +3,10 @@ import { useBlocker } from 'react-router-dom'
 import Button from '../common/Button'
 import Modal from '../common/Modal'
 
-// Asks before unsaved changes are lost: in-app links get a modal, and closing or reloading the
-// tab gets the browser's own prompt. Switching tabs only changes ?tab=, so it isn't blocked.
+/**
+ * Asks before unsaved changes are lost: in-app links get a modal, and closing or reloading the
+ * tab gets the browser's own prompt. Switching tabs only changes ?tab=, so it isn't blocked.
+ */
 export default function UnsavedChangesGuard({ isDirty }: { isDirty: boolean }) {
   const blocker = useBlocker(({ currentLocation, nextLocation }) => isDirty && currentLocation.pathname !== nextLocation.pathname)
 

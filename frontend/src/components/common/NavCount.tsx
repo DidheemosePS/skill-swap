@@ -1,6 +1,8 @@
-// A count on a nav link, in ink like the Messages list's unread count: red reads as an error, and
-// orange stays rare.
-// tone 'board' is the magenta count beside a nav pill's label, which also reads on the black active pill.
+/**
+ * A count on a nav link, in ink like the Messages list's unread count: red reads as an error, and
+ * orange stays rare.
+ * tone 'board' is the magenta count beside a nav pill's label, which also reads on the black active pill.
+ */
 export default function NavCount({ value, tone = 'ink' }: { value: number; tone?: 'ink' | 'board' }) {
   if (value <= 0) return null
   return (

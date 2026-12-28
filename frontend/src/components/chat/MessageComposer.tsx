@@ -12,7 +12,7 @@ interface MessageComposerProps {
 const FIELD_CLASSES =
   'min-h-11 w-full resize-none rounded-[10px] border border-line bg-surface px-3.5 py-2.5 text-base outline-none transition [field-sizing:content] placeholder:text-muted focus:border-accent focus:ring-2 focus:ring-accent/25 sm:text-sm'
 
-// One box and Send, so the composer stays short and the conversation keeps the space on a phone.
+/** One box and Send, so the composer stays short and the conversation keeps the space on a phone. */
 export default function MessageComposer({ onSend }: MessageComposerProps) {
   const [text, setText] = useState('')
   const canSend = text.trim() !== ''

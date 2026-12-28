@@ -31,7 +31,7 @@ function getMyBusyTimes(now: number, ignoreRequestId?: string): BusyTime[] {
   return [...getMyConfirmedSessionTimes(now), ...holds]
 }
 
-// Locks every proposed time on a request, because the other member could accept any of them.
+/** Locks every proposed time on a request, because the other member could accept any of them. */
 export function holdRequestTimes({ id, proposedSlots, lastProposedBy, requesterId, recipientId }: SwapRequest, now: number) {
   const mentorId = lastProposedBy === requesterId ? recipientId : requesterId
   for (const startsAt of proposedSlots) {
@@ -39,7 +39,7 @@ export function holdRequestTimes({ id, proposedSlots, lastProposedBy, requesterI
   }
 }
 
-// Splices rather than reassigns, because the array is shared through the mock data module.
+/** Splices rather than reassigns, because the array is shared through the mock data module. */
 export function releaseRequestHolds(requestId: string, keepStartsAt?: string) {
   for (let index = mockSlotHolds.length - 1; index >= 0; index -= 1) {
     const hold = mockSlotHolds[index]
@@ -53,8 +53,10 @@ const getPeerHolds = (peerId: string, ignoreRequestId?: string) =>
     (hold) => [hold.mentorId, hold.holderId].includes(peerId) && hold.requestId !== ignoreRequestId,
   )
 
-// The real backend works this out behind GET /users/{id}/slots.
-// A counter passes its request's ID, so that request's own holds don't block its new times.
+/**
+ * The real backend works this out behind GET /users/{id}/slots.
+ * A counter passes its request's ID, so that request's own holds don't block its new times.
+ */
 export function getPeerSlots(peerId: string, now: number, ignoreRequestId?: string): PeerSlot[] {
   const peer = mockUsers.find((user) => user.id === peerId)
   if (!peer) return []
@@ -62,7 +64,7 @@ export function getPeerSlots(peerId: string, now: number, ignoreRequestId?: stri
   return classifySlots(starts, getPeerHolds(peerId, ignoreRequestId), getMyBusyTimes(now, ignoreRequestId), now)
 }
 
-// For any time, including one outside the member's weekly hours.
+/** For any time, including one outside the member's weekly hours. */
 export function getSlotStatus(peerId: string, startsAt: string, now: number, ignoreRequestId?: string): SlotStatus {
   const [slot] = classifySlots([startsAt], getPeerHolds(peerId, ignoreRequestId), getMyBusyTimes(now, ignoreRequestId), now)
   return slot.status

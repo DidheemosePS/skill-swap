@@ -4,7 +4,7 @@ import { getExpectedOutcome, getSessionEndMs, getSettlesAtMs } from '../utils/se
 import { mockRequest } from './mockClient'
 import { expireLapsedRequests } from './swapRequestActions'
 
-// The session's state changed since the page loaded. Maps to a 409 from the real API.
+/** The session's state changed since the page loaded. Maps to a 409 from the real API. */
 export class SessionClosedError extends Error {}
 
 export const getPartnerId = ({ teacherId, learnerId }: Session) => (teacherId === CURRENT_USER_ID ? learnerId : teacherId)
@@ -36,8 +36,10 @@ function closeAttendance(session: Session) {
   }
 }
 
-// Stands in for the server's jobs: sessions that have ended start settling, and settle windows that have
-// run out without a concern apply the attendance outcome.
+/**
+ * Stands in for the server's jobs: sessions that have ended start settling, and settle windows that have
+ * run out without a concern apply the attendance outcome.
+ */
 export function runSessionChecks(now = Date.now()) {
   expireLapsedRequests(now)
   for (const session of mockSessions) {
@@ -56,8 +58,10 @@ function getSession(sessionId: string, allowed: SessionStatus[]): Session {
   return session
 }
 
-// Confirm now: this member agrees with the outcome the attendance shows. Once both have, it settles at once
-// instead of waiting out the 24 hours. Returns the session's status afterwards, so the caller can say which.
+/**
+ * Confirm now: this member agrees with the outcome the attendance shows. Once both have, it settles at once
+ * instead of waiting out the 24 hours. Returns the session's status afterwards, so the caller can say which.
+ */
 export async function completeSession(sessionId: string): Promise<SessionStatus> {
   await mockRequest('session-action', null)
   const session = getSession(sessionId, ['awaiting_settlement'])
@@ -66,7 +70,7 @@ export async function completeSession(sessionId: string): Promise<SessionStatus>
   return session.status
 }
 
-// Raise a concern: the outcome stays open and an admin decides from the attendance records.
+/** Raise a concern: the outcome stays open and an admin decides from the attendance records. */
 export async function raiseConcern(sessionId: string, reason: string): Promise<void> {
   await mockRequest('session-action', null)
   const session = getSession(sessionId, ['awaiting_settlement'])

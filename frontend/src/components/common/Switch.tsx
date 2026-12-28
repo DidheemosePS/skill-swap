@@ -6,7 +6,7 @@ interface SwitchProps {
   describedBy?: string
 }
 
-// An on/off setting that takes effect as a choice (here, saved with the form): a sliding knob, near-black when on.
+/** An on/off setting that takes effect as a choice (here, saved with the form): a sliding knob, near-black when on. */
 export default function Switch({ checked, onChange, labelledBy, describedBy }: SwitchProps) {
   return (
     <button

@@ -14,7 +14,7 @@ interface SettleSessionDialogsProps {
   onSettled: (message: string) => void
 }
 
-// The same settle-then-rate flow on the Dashboard, Sessions and Messages.
+/** The same settle-then-rate flow on the Dashboard, Sessions and Messages. */
 export default function SettleSessionDialogs({ session, step, onClose, onSettled }: SettleSessionDialogsProps) {
   // Rating comes straight after a session completes, while it's fresh; it outlives the drawer that led to it.
   const [reviewing, setReviewing] = useState<SessionDetail | null>(null)

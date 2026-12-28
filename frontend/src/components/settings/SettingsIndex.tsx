@@ -8,8 +8,10 @@ interface SettingsIndexProps {
   changed: SettingsTab[]
 }
 
-// The page's table of contents, pinned beside one long settings page: each link scrolls to its section, and the
-// section crossing the upper third of the screen is underlined, so the member always knows where they are.
+/**
+ * The page's table of contents, pinned beside one long settings page: each link scrolls to its section, and the
+ * section crossing the upper third of the screen is underlined, so the member always knows where they are.
+ */
 export default function SettingsIndex({ sections, changed }: SettingsIndexProps) {
   const [current, setCurrent] = useState<SettingsTab>(sections[0].id)
 

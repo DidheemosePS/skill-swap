@@ -12,8 +12,10 @@ interface EndedRowProps {
   action?: ReactNode
 }
 
-// A session that has ended but isn't closed yet, as one hairline row: who and what, its state as a chip
-// (Settling, or Reviewing while an admin decides), the outcome in a sentence, then the optional moves.
+/**
+ * A session that has ended but isn't closed yet, as one hairline row: who and what, its state as a chip
+ * (Settling, or Reviewing while an admin decides), the outcome in a sentence, then the optional moves.
+ */
 export default function EndedRow({ session, now, action }: EndedRowProps) {
   const first = session.partner.name.split(' ')[0]
   const isReview = session.status === 'disputed'

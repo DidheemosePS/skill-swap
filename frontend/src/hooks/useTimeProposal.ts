@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-// Times picked for a counter or a cancellation: listed slots plus the member's own suggestions.
+/** Times picked for a counter or a cancellation: listed slots plus the member's own suggestions. */
 export function useTimeProposal() {
   const [listTimes, setListTimes] = useState<string[]>([])
   const [customTimes, setCustomTimes] = useState<string[]>([])

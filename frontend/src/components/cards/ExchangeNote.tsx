@@ -33,8 +33,10 @@ function describeShared(theirs: WeeklyAvailability, yours: WeeklyAvailability | 
   return sameHours ? `${byDay.map(({ day }) => day).join(' & ')} · ${clock(byDay[0].hours)}` : byDay.map(({ day, hours }) => `${day} ${clock(hours)}`).join('; ')
 }
 
-// The deal between the viewer and this member, as the page's black tile in the side column. With a session already
-// booked, the note leads with that session (Join once it opens) and booking again drops to a quiet link.
+/**
+ * The deal between the viewer and this member, as the page's black tile in the side column. With a session already
+ * booked, the note leads with that session (Join once it opens) and booking again drops to a quiet link.
+ */
 export default function ExchangeNote({ profile, theirWeek, yourWeek, onRequest }: ExchangeNoteProps) {
   const { peer, swapType, teachesYou, learnsFromYou, nextSession, hasPendingRequest } = profile
   const now = useNow(30_000)

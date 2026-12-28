@@ -18,8 +18,10 @@ export interface WeekDay {
 const DAYS = 7
 const dayKey = (date: Date) => date.toDateString()
 
-// The seven days from today, each holding its booked sessions and the request times it would hold if accepted.
-// Local days, so a 23:30 session sits on the day the member sees on their clock. Later sessions live on Sessions.
+/**
+ * The seven days from today, each holding its booked sessions and the request times it would hold if accepted.
+ * Local days, so a 23:30 session sits on the day the member sees on their clock. Later sessions live on Sessions.
+ */
 export function buildWeek(now: number, upcoming: UpcomingSession[], incoming: MatchRecommendation[]): WeekDay[] {
   const start = new Date(now)
   start.setHours(0, 0, 0, 0)

@@ -9,7 +9,7 @@ import { getRequestExpiry, SlotTakenError } from './swapRequestService'
 
 const MOCK_PEER_ANSWER_MS = 4000
 
-// The request was already answered or lapsed. Maps to a 409 from the real API.
+/** The request was already answered or lapsed. Maps to a 409 from the real API. */
 export class RequestClosedError extends Error {}
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
@@ -31,7 +31,7 @@ export function publish(message: SwapRequestMessage, preview: string): Message {
   return snapshot
 }
 
-// The shared ending for decline, cancel and expiry: every time opens up.
+/** The shared ending for decline, cancel and expiry: every time opens up. */
 export function closeRequest(message: SwapRequestMessage, status: 'declined' | 'cancelled' | 'expired', preview: string): Message {
   const { swapRequest } = message
   swapRequest.status = status
@@ -82,7 +82,7 @@ function getOpenRequest(requestId: string, canAct: (request: SwapRequest) => boo
 
 const isMyTurn = ({ lastProposedBy }: SwapRequest) => lastProposedBy !== CURRENT_USER_ID
 
-// A time can't be accepted within an hour of starting, matching the hold rule.
+/** A time can't be accepted within an hour of starting, matching the hold rule. */
 export const isSlotAcceptable = (startsAt: string, now: number) => getHoldExpiry(startsAt, now) > new Date(now).toISOString()
 
 export async function acceptSwapRequest(requestId: string, startsAt: string): Promise<Message> {

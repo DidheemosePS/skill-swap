@@ -67,8 +67,10 @@ const router = createBrowserRouter([
   },
 ])
 
-// WebSocketProvider stays outermost because pages listen to its chat events. Toasts wrap the router,
-// so a failure still shows after the page that raised it navigates away.
+/**
+ * WebSocketProvider stays outermost because pages listen to its chat events. Toasts wrap the router,
+ * so a failure still shows after the page that raised it navigates away.
+ */
 export default function App() {
   return (
     <WebSocketProvider>

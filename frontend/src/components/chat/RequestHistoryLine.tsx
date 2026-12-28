@@ -17,8 +17,10 @@ const OUTCOMES: Record<SwapRequest['status'], string> = {
   expired: 'expired',
 }
 
-// Requests in the stream are one-line history: the live one sits pinned above the thread, so earlier,
-// closed requests can never be mistaken for it.
+/**
+ * Requests in the stream are one-line history: the live one sits pinned above the thread, so earlier,
+ * closed requests can never be mistaken for it.
+ */
 export default function RequestHistoryLine({ request, peerName, timeLabel }: RequestHistoryLineProps) {
   const { id: myId } = useCurrentUser()
   const firstName = peerName.split(' ')[0]

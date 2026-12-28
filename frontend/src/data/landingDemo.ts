@@ -34,9 +34,11 @@ export type DemoMatch =
 
 const norm = (skill: string) => skill.trim().toLowerCase()
 
-// Mirrors the product's matching order: a 2-way swap when one exists, otherwise the
-// one-way path, and an honest "nobody teaches this yet" result for unknown free-text skills
-// (which still names who would pay the visitor to teach, so no input is a dead end).
+/**
+ * Mirrors the product's matching order: a 2-way swap when one exists, otherwise the
+ * one-way path, and an honest "nobody teaches this yet" result for unknown free-text skills
+ * (which still names who would pay the visitor to teach, so no input is a dead end).
+ */
 export function matchDemo(teach: string, learn: string): DemoMatch {
   const mutual = DEMO_ROSTER.find((p) => norm(p.teaches) === norm(learn) && norm(p.wants) === norm(teach))
   if (mutual) return { kind: 'mutual', partner: mutual }

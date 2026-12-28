@@ -11,7 +11,7 @@ interface SaveBarProps {
   onGoToTab: (tab: SettingsTab) => void
 }
 
-// Pinned to the bottom while there's something to save, so the action is never off screen.
+/** Pinned to the bottom while there's something to save, so the action is never off screen. */
 export default function SaveBar({ isDirty, isSaving, errors, tabLabels, onSave, onDiscard, onGoToTab }: SaveBarProps) {
   return (
     <div aria-live="polite" className="fixed inset-x-0 bottom-0 z-20">

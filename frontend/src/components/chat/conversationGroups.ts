@@ -5,8 +5,10 @@ export type ConversationGroup = 'needs' | 'booked' | 'waiting' | 'other'
 
 const SESSION_MS = 60 * 60_000
 
-// Who acts next: a request waiting on you first, then booked, then waiting on them. A session that is settling
-// or under review waits on the clock or an admin, never on the member.
+/**
+ * Who acts next: a request waiting on you first, then booked, then waiting on them. A session that is settling
+ * or under review waits on the clock or an admin, never on the member.
+ */
 export function getConversationGroup({ latestRequest, settling, underReview }: ConversationSummary, now: number): ConversationGroup {
   // A live request or booking below says more; otherwise a settling or reviewed session means waiting.
   const fallback = settling || underReview ? 'waiting' : 'other'
@@ -16,7 +18,7 @@ export function getConversationGroup({ latestRequest, settling, underReview }: C
   return fallback
 }
 
-// Search matches the person, the skills they teach or want, and the last message, so "spanish" finds Bea.
+/** Search matches the person, the skills they teach or want, and the last message, so "spanish" finds Bea. */
 export function matchesSearch({ peer, lastMessagePreview }: ConversationSummary, query: string) {
   const key = query.trim().toLowerCase()
   if (!key) return true
@@ -24,7 +26,7 @@ export function matchesSearch({ peer, lastMessagePreview }: ConversationSummary,
   return [peer.name, lastMessagePreview, ...skills].some((text) => text.toLowerCase().includes(key))
 }
 
-// Why a row matched when the name and preview don't show it ("Learning Spanish"), so a skill hit isn't a mystery.
+/** Why a row matched when the name and preview don't show it ("Learning Spanish"), so a skill hit isn't a mystery. */
 export function getMatchReason({ peer, lastMessagePreview }: ConversationSummary, query: string): string | null {
   const key = query.trim().toLowerCase()
   if (!key || [peer.name, lastMessagePreview].some((text) => text.toLowerCase().includes(key))) return null
@@ -45,8 +47,10 @@ export function matchesFilter(item: ConversationSummary, filter: InboxFilter, no
   return true
 }
 
-// The one word a list row shows on its status chip, in the order the thread itself reads: a reply owed, a
-// booking, a request waiting on them, a session settling or with an admin. Null when nothing is live.
+/**
+ * The one word a list row shows on its status chip, in the order the thread itself reads: a reply owed, a
+ * booking, a request waiting on them, a session settling or with an admin. Null when nothing is live.
+ */
 export function getConversationStatus(item: ConversationSummary, now: number): { tone: StatusTone; label: string } | null {
   const group = getConversationGroup(item, now)
   if (group === 'needs') return { tone: 'you', label: 'Your turn' }

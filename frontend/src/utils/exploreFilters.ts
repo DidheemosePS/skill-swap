@@ -56,7 +56,7 @@ export function parseExploreFilters(params: URLSearchParams): ExploreFilters {
   }
 }
 
-// Defaults are left out, which keeps shared links short, such as /explore?skill=python&type=2way.
+/** Defaults are left out, which keeps shared links short, such as /explore?skill=python&type=2way. */
 export function serializeExploreFilters(filters: ExploreFilters): URLSearchParams {
   const params = new URLSearchParams()
   for (const key of ['skill', 'type', 'rating', 'day', 'sort'] as const) {
@@ -66,7 +66,9 @@ export function serializeExploreFilters(filters: ExploreFilters): URLSearchParam
   return params
 }
 
-// Filters set apart from sort and search, for the phone's "Filters · N" button.
-// The deal is a visible switch of its own, so only the choices behind the Filters button are counted.
+/**
+ * Filters set apart from sort and search, for the phone's "Filters · N" button.
+ * The deal is a visible switch of its own, so only the choices behind the Filters button are counted.
+ */
 export const countFilters = ({ rating, day, reliable }: ExploreFilters) =>
   [rating !== 'any', day !== 'any', reliable].filter(Boolean).length

@@ -5,13 +5,13 @@ import Skeleton from './Skeleton'
 
 const AVATAR = { xs: 'size-7', sm: 'size-9', lg: 'size-14', xl: 'size-20' }
 const Circle = ({ size }: { size: keyof typeof AVATAR }) => <Skeleton className={`${AVATAR[size]} shrink-0 rounded-full`} />
-// A button-sized pill in the white of a secondary button.
+/** A button-sized pill in the white of a secondary button. */
 export const ButtonBone = ({ className = 'w-28' }: { className?: string }) => <div aria-hidden="true" className={`h-11 shrink-0 rounded-[8px] bg-surface lg:h-9 ${className}`} />
 
-// A page title in its real words, so the heading never swaps from a bar to text.
+/** A page title in its real words, so the heading never swaps from a bar to text. */
 export const PageTitle = ({ children }: { children: string }) => <p aria-hidden="true" className="font-display text-4xl font-normal tracking-[-0.04em] text-ink sm:text-5xl">{children}</p>
 
-// One row of a list: face, name, a line, and optionally its action. Inbox, conversations, history, ledger.
+/** One row of a list: face, name, a line, and optionally its action. Inbox, conversations, history, ledger. */
 export function RowSkeleton({ avatar = 'sm', action = true, divided = true }: { avatar?: 'xs' | 'sm'; action?: boolean; divided?: boolean }) {
   return (
     <div className={`flex items-center gap-3 py-3.5 ${divided ? 'border-t border-line/70 first:border-t-0' : ''}`}>

@@ -14,9 +14,11 @@ export interface ToastItem {
 // Errors stay long enough to read and act on; a success just confirms, so it leaves sooner.
 const VISIBLE_MS = { error: 6000, success: 4000, message: 6000 }
 
-// One result: near-black like the "now" card, a coral mark for a failure or a green tick for a success, the line,
-// and Try again when a failed action can be rerun.
-// It waits while hovered or focused, so nobody loses it mid-read.
+/**
+ * One result: near-black like the "now" card, a coral mark for a failure or a green tick for a success, the line,
+ * and Try again when a failed action can be rerun.
+ * It waits while hovered or focused, so nobody loses it mid-read.
+ */
 export default function Toast({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: number) => void }) {
   const [isPaused, setIsPaused] = useState(false)
 

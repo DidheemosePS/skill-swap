@@ -24,10 +24,12 @@ function pick(skills: UserSkill[], ids: string[], search = '') {
 const button = getButtonClasses('secondary', 'lg:min-h-9 lg:px-4')
 const tag = 'self-start rounded-[8px] px-2.5 py-1 text-[13px]'
 
-// A person on Explore as one cell of the people grid (no box; the grid's hairlines part the cells): the face, name
-// and line (which open their profile), the trade as a small tag (mint for a two-way swap, peach for a one-way
-// session), then the rating and the one thing to do next: Book a session, Book another (with the booked one named
-// above it), or View request when one is already open between you.
+/**
+ * A person on Explore as one cell of the people grid (no box; the grid's hairlines part the cells): the face, name
+ * and line (which open their profile), the trade as a small tag (mint for a two-way swap, peach for a one-way
+ * session), then the rating and the one thing to do next: Book a session, Book another (with the booked one named
+ * above it), or View request when one is already open between you.
+ */
 export default function MemberCard({ member, search, onBook }: MemberCardProps) {
   const { user, deal, hasPendingRequest, nextSessionAt, teachesYou, learnsFromYou } = member
   const firstName = user.name.split(' ')[0]

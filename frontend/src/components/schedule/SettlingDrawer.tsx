@@ -22,8 +22,10 @@ interface SettlingDrawerProps {
   onConcernRaised: () => void
 }
 
-// A settling session's outcome with the meeting records behind it. Nothing here is required: the outcome is final
-// on its own when the window ends. Confirm now settles early once both agree; a concern holds it for an admin.
+/**
+ * A settling session's outcome with the meeting records behind it. Nothing here is required: the outcome is final
+ * on its own when the window ends. Confirm now settles early once both agree; a concern holds it for an admin.
+ */
 export default function SettlingDrawer({ session, step: initialStep, onClose, onConfirmed, onConcernRaised }: SettlingDrawerProps) {
   const { partner, skillName } = session
   const firstName = partner.name.split(' ')[0]

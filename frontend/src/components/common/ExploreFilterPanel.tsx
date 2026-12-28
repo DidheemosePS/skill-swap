@@ -11,7 +11,7 @@ interface ExploreFilterPanelProps {
   includeSort?: boolean
 }
 
-// The narrowing filters as chips: a popover under the Filters button on desktop, a drawer on phones.
+/** The narrowing filters as chips: a popover under the Filters button on desktop, a drawer on phones. */
 export default function ExploreFilterPanel({ filters, onChange, hasActiveFilters, onClear, includeSort = false }: ExploreFilterPanelProps) {
   return (
     <div className="space-y-5">

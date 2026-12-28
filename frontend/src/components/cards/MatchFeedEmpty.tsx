@@ -6,8 +6,10 @@ import { getButtonClasses } from '../common/buttonStyles'
 import StateCard from '../common/StateCard'
 import { EmptyMark } from '../common/stateIcons'
 
-// The swap pair with the partner's seat still empty: the same motif as a real match, so the gap reads as
-// "someone goes here" rather than as an error. One line and one way to go find them.
+/**
+ * The swap pair with the partner's seat still empty: the same motif as a real match, so the gap reads as
+ * "someone goes here" rather than as an error. One line and one way to go find them.
+ */
 export default function MatchFeedEmpty({ kind }: { kind: SwapType }) {
   const me = useCurrentUser()
   const pair = (

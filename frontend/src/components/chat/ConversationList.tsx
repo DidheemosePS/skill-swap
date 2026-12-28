@@ -27,8 +27,10 @@ interface ConversationListProps {
 
 const ORDER: ConversationGroup[] = ['needs', 'booked', 'waiting', 'other']
 
-// The people you talk with, as the rows of the landing page's app window: face, name over the last message,
-// then one status chip and the age. Deals and session details live in the open thread, where they can be acted on.
+/**
+ * The people you talk with, as the rows of the landing page's app window: face, name over the last message,
+ * then one status chip and the age. Deals and session details live in the open thread, where they can be acted on.
+ */
 export default function ConversationList({ conversations, status, onRetry, selectedId, isFiltered, onClearFilter, query }: ConversationListProps) {
   // Ticks so a session that ends while the page is open leaves "Booked" on its own.
   const now = useNow(60_000)

@@ -21,7 +21,7 @@ const PLACEMENTS = {
   drawer: 'my-0 mr-0 ml-auto h-dvh max-h-dvh w-full max-w-md border-l border-line bg-card text-ink shadow-[0_16px_40px_-12px_rgb(17_17_17/0.22)] open:flex open:flex-col',
 }
 
-// Mount this only while it's open. Native <dialog> provides the focus trap, Esc and focus return.
+/** Mount this only while it's open. Native <dialog> provides the focus trap, Esc and focus return. */
 export default function Modal({ title, onClose, isLocked = false, placement = 'center', footer, children }: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDialogElement>(null)

@@ -9,7 +9,7 @@ const markRead = (conversationId: string) => {
   markConversationRead(conversationId).catch(() => {})
 }
 
-// Use one instance per open conversation (key the component), so live messages never carry over.
+/** Use one instance per open conversation (key the component), so live messages never carry over. */
 export function useChatThread(conversationId: string) {
   const fetcher = useCallback(() => {
     markRead(conversationId)

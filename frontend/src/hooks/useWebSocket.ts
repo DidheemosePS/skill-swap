@@ -8,7 +8,7 @@ export function useWebSocket() {
   return value
 }
 
-// Keeps one subscription and always calls the latest listener, so a new listener never drops events.
+/** Keeps one subscription and always calls the latest listener, so a new listener never drops events. */
 export function useChatEvents(listener: (event: ChatEvent) => void) {
   const { subscribe } = useWebSocket()
   const latest = useRef(listener)

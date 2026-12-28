@@ -17,8 +17,10 @@ interface UnderlineTabsProps<T extends string> {
   className?: string
 }
 
-// Views over a list as underlined tabs, the same mark the nav uses for the current page: a 2px bar under the
-// chosen one and a line that draws in on hover. Used by Messages and the Dashboard, so the two read as one app.
+/**
+ * Views over a list as underlined tabs, the same mark the nav uses for the current page: a 2px bar under the
+ * chosen one and a line that draws in on hover. Used by Messages and the Dashboard, so the two read as one app.
+ */
 export default function UnderlineTabs<T extends string>({ label, tabs, value, onChange, trailing, className = '' }: UnderlineTabsProps<T>) {
   return (
     <div className={`flex items-center gap-5 overflow-x-auto border-b border-line ${className}`}>

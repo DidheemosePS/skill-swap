@@ -8,8 +8,10 @@ interface ActionStatusProps {
   onDismiss: () => void
 }
 
-// Says what an action on the pinned note did, since the note changes or disappears. It takes focus, so
-// keyboard and screen-reader users land on the outcome rather than on the page body.
+/**
+ * Says what an action on the pinned note did, since the note changes or disappears. It takes focus, so
+ * keyboard and screen-reader users land on the outcome rather than on the page body.
+ */
 export default function ActionStatus({ message, next, onDismiss }: ActionStatusProps) {
   const ref = useRef<HTMLDivElement>(null)
   useEffect(() => {

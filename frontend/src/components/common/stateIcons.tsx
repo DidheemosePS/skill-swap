@@ -12,7 +12,7 @@ const PATHS = {
 
 export type StateIconName = keyof typeof PATHS
 
-// An empty seat: a dashed white circle around the subject's glyph, the same mark as the open seat in SwapPair.
+/** An empty seat: a dashed white circle around the subject's glyph, the same mark as the open seat in SwapPair. */
 export function EmptyMark({ icon }: { icon: StateIconName }) {
   return (
     <span className="grid size-10 place-items-center rounded-full border-[1.5px] border-dashed border-faint/60 bg-surface text-muted">
@@ -23,7 +23,7 @@ export function EmptyMark({ icon }: { icon: StateIconName }) {
   )
 }
 
-// A load that failed: a solid coral-tinted circle with an exclamation, so it never reads as "nothing here".
+/** A load that failed: a solid coral-tinted circle with an exclamation, so it never reads as "nothing here". */
 export function ErrorMark() {
   return (
     <span className="grid size-10 place-items-center rounded-full bg-danger-soft text-danger">

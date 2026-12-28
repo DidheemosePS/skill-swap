@@ -28,8 +28,10 @@ function Body({ pathname }: { pathname: string }) {
   return <main className={MAIN}><DashboardSkeleton /></main>
 }
 
-// The reload screen: the real app frame (sidebar or top bar, with account and balance as placeholders) around
-// the same loading picture the page shows once it mounts, so a reload never flashes a different layout.
+/**
+ * The reload screen: the real app frame (sidebar or top bar, with account and balance as placeholders) around
+ * the same loading picture the page shows once it mounts, so a reload never flashes a different layout.
+ */
 export default function RouteSkeleton({ pathname }: { pathname: string }) {
   if (pathname.startsWith('/onboarding')) {
     return (

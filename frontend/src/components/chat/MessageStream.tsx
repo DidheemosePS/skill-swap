@@ -36,8 +36,10 @@ const Divider = ({ label, tone = 'muted' }: { label: string; tone?: 'muted' | 'a
   </p>
 )
 
-// The thread as a reader scans it: a divider per day, one time per run of messages from the same person,
-// a marker where the unread ones start, and the member's own unconfirmed sends with their state.
+/**
+ * The thread as a reader scans it: a divider per day, one time per run of messages from the same person,
+ * a marker where the unread ones start, and the member's own unconfirmed sends with their state.
+ */
 export default function MessageStream({ messages: allMessages, outbox, myId, peerName, pinnedId, unreadAtOpen, now, onRetry, onDiscard }: MessageStreamProps) {
   // The pinned request is shown in full above, so it's left out here, along with any divider it would add.
   const messages = allMessages.filter((message) => message.id !== pinnedId)

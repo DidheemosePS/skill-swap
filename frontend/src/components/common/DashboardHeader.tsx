@@ -10,9 +10,11 @@ interface DashboardHeaderProps {
 
 const greeting = (hour: number) => (hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening')
 
-// A compact app header: who and when on the left, the page's standing action on the right. Always the outline
-// button: the filled ones belong to the cards (Join, an owed step), and a fixed style never changes on load. The specific
-// task is the inbox's job, so the header only counts it.
+/**
+ * A compact app header: who and when on the left, the page's standing action on the right. Always the outline
+ * button: the filled ones belong to the cards (Join, an owed step), and a fixed style never changes on load. The specific
+ * task is the inbox's job, so the header only counts it.
+ */
 export default function DashboardHeader({ firstName, needsCount }: DashboardHeaderProps) {
   // From the shared clock, so the greeting and date stay right if the page is left open past midnight.
   const now = new Date(useNow(60_000))

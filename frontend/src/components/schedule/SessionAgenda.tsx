@@ -22,8 +22,10 @@ function dayName(iso: string, now: number) {
   return new Intl.DateTimeFormat(undefined, sameMonth ? { weekday: 'short' } : { weekday: 'short', month: 'short' }).format(new Date(iso))
 }
 
-// Coming up as an agenda: one hairline row per day, its date block on the left (today in magenta) and that day's
-// sessions in time order beside it, so the week reads at a glance. Items arrive sorted by time.
+/**
+ * Coming up as an agenda: one hairline row per day, its date block on the left (today in magenta) and that day's
+ * sessions in time order beside it, so the week reads at a glance. Items arrive sorted by time.
+ */
 export default function SessionAgenda({ items, now, imminentId, ...actions }: SessionAgendaProps) {
   const days: AgendaItem[][] = []
   for (const item of items) {

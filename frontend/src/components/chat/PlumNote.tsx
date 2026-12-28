@@ -10,8 +10,10 @@ interface PlumNoteProps {
   children: ReactNode
 }
 
-// The dark card that means "your move": a reply owed, a session to join or an outcome to answer. The same card
-// as the dashboard's now card, so the two read as one thing.
+/**
+ * The dark card that means "your move": a reply owed, a session to join or an outcome to answer. The same card
+ * as the dashboard's now card, so the two read as one thing.
+ */
 export default function PlumNote({ id, label, headline, sub, pair, children }: PlumNoteProps) {
   return (
     <section data-request-id={id} aria-label={`${label}: ${headline}`} className="rounded-[14px] bg-next p-4 text-white/75 sm:p-5">

@@ -9,7 +9,7 @@ interface ActiveFiltersProps {
 
 const labelOf = <T extends string>(options: { value: T; label: string }[], value: T) => options.find((option) => option.value === value)?.label ?? value
 
-// What's narrowing the board, each removable on its own, so one tap undoes one choice.
+/** What's narrowing the board, each removable on its own, so one tap undoes one choice. */
 export default function ActiveFilters({ filters, onChange, onClearSearch }: ActiveFiltersProps) {
   const chips = [
     filters.skill && { key: 'skill', label: `“${filters.skill}”`, remove: onClearSearch },

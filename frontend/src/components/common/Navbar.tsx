@@ -24,8 +24,10 @@ const pillClasses =
 
 const currentBar = 'after:absolute after:inset-x-3 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-current'
 
-// The landing page's bar at every width: opaque ground, one hairline under it, the wordmark on the left line,
-// the places in the middle and the account on the right line; phones move the places to bottom tabs.
+/**
+ * The landing page's bar at every width: opaque ground, one hairline under it, the wordmark on the left line,
+ * the places in the middle and the account on the right line; phones move the places to bottom tabs.
+ */
 export default function Navbar({ counts, name, avatarUrl, profileId, placeholder = false }: NavbarProps) {
   return (
     <>

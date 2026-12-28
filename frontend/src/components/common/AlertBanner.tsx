@@ -9,8 +9,10 @@ interface AlertBannerProps {
   tone?: StateTone
 }
 
-// Something that should be on the page didn't load. Same card as the empty states, with an error mark and a
-// retry, so the page keeps its shape. Failed actions don't use this: they raise a toast (useToast).
+/**
+ * Something that should be on the page didn't load. Same card as the empty states, with an error mark and a
+ * retry, so the page keeps its shape. Failed actions don't use this: they raise a toast (useToast).
+ */
 export default function AlertBanner({ message, onRetry, tone = 'card' }: AlertBannerProps) {
   return (
     <StateCard

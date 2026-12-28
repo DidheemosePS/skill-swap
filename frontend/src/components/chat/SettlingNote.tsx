@@ -11,8 +11,10 @@ interface SettlingNoteProps {
   onOpen: (step: SettleStep) => void
 }
 
-// An ended session with this person in its 24-hour window, named by what was taught so it can't be mistaken
-// for the request or booking beside it. Always a quiet row: it settles on its own, so it's never the member's move.
+/**
+ * An ended session with this person in its 24-hour window, named by what was taught so it can't be mistaken
+ * for the request or booking beside it. Always a quiet row: it settles on its own, so it's never the member's move.
+ */
 export default function SettlingNote({ settling, firstName, skillName, isOpening, onOpen }: SettlingNoteProps) {
   const what = settling.iTaught ? `You taught ${firstName} ${skillName}` : `${firstName} taught you ${skillName}`
   return (

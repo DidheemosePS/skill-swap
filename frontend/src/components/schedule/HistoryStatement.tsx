@@ -14,8 +14,10 @@ interface HistoryStatementProps {
   footer?: ReactNode
 }
 
-// Settled sessions as hairline rows: who and what happened, the date, and on the right either the review still
-// owed (the row's one job) or how it ended as a chip, mint when it happened and grey when it didn't.
+/**
+ * Settled sessions as hairline rows: who and what happened, the date, and on the right either the review still
+ * owed (the row's one job) or how it ended as a chip, mint when it happened and grey when it didn't.
+ */
 export default function HistoryStatement({ sessions, onReview, footer }: HistoryStatementProps) {
   const { id: myId } = useCurrentUser()
   return (

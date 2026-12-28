@@ -14,8 +14,10 @@ interface BookingSummaryProps {
 
 const HOUR_MS = 3_600_000
 
-// One block for everything this booking means: the trade, who with, what's owed back, and any booking
-// already in place, so the decision reads in one place rather than four.
+/**
+ * One block for everything this booking means: the trade, who with, what's owed back, and any booking
+ * already in place, so the decision reads in one place rather than four.
+ */
 export default function BookingSummary({ peer, skillName, returnSkillName, isOneWay, existingSessionAt }: BookingSummaryProps) {
   const now = useNow(30_000)
   const firstName = peer.name.split(' ')[0]

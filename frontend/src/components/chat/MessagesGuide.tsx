@@ -1,5 +1,7 @@
-// Fills the thread pane when no conversation is open (wide screens only). The list beside it is the to-do,
-// so this side only says what to do; what the tags mean sits in the Messages heading's tip.
+/**
+ * Fills the thread pane when no conversation is open (wide screens only). The list beside it is the to-do,
+ * so this side only says what to do; what the tags mean sits in the Messages heading's tip.
+ */
 export default function MessagesGuide() {
   return (
     <div className="flex h-full flex-col items-center justify-center px-6 text-center">
