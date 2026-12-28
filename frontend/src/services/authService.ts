@@ -57,8 +57,6 @@ export async function fetchCurrentUser(): Promise<CurrentUser> {
  */
 export async function signIn(provider: SocialProvider, returnTo = '/dashboard'): Promise<void> {
   if (isRealApi) {
-    // The backend answers 501 for GitHub until it's built; failing here shows a toast instead of a raw error page.
-    if (provider === 'github') throw new Error("GitHub sign-in isn't available yet")
     window.location.assign(`${API_BASE}/auth/${provider}/login?return_to=${encodeURIComponent(returnTo)}`)
     // The page is leaving for the provider, so this never settles and the button stays on "Signing in…".
     return new Promise(() => {})
