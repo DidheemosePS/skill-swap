@@ -9,14 +9,15 @@ import RouteSkeleton from './RouteSkeleton'
  * keeps members and onboarding in step. Pages behind it can rely on a signed-in, onboarded member.
  */
 export default function AuthGate({ children }: { children: ReactNode }) {
-  const { user, status, refresh } = useAuth()
+  const { user, status, signedOutOnPurpose, refresh } = useAuth()
   const { pathname, search } = useLocation()
   const isOnboardingRoute = pathname === '/onboarding'
 
   // Only the first load blocks the app; later refetches keep the current member on screen.
   if (!user) {
     // The wanted URL rides along in router state, so /login can send the member back after sign-in.
-    if (status === 'signed_out') return <Navigate to="/login" replace state={{ from: `${pathname}${search}` }} />
+    // A deliberate sign-out has no wanted page, so the next sign-in starts from the dashboard.
+    if (status === 'signed_out') return <Navigate to="/login" replace state={signedOutOnPurpose ? undefined : { from: `${pathname}${search}` }} />
     if (status === 'error') {
       return (
         <main className="mx-auto max-w-md px-4 py-16">

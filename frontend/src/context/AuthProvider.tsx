@@ -12,6 +12,7 @@ import type { AuthStatus } from './AuthContext'
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<CurrentUser | null>(null)
   const [status, setStatus] = useState<AuthStatus>('loading')
+  const [signedOutOnPurpose, setSignedOutOnPurpose] = useState(false)
 
   // State only changes when the request settles, so the first load can run straight from an effect.
   const load = useCallback(() => {
@@ -20,6 +21,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       .then((next) => {
         setUser(next)
         setStatus('ready')
+        setSignedOutOnPurpose(false)
       })
       .catch((cause) => {
         if (cause instanceof authService.UnauthorizedError) {
@@ -54,12 +56,13 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     await authService.signOut()
+    setSignedOutOnPurpose(true)
     setUser(null)
     setStatus('signed_out')
   }, [])
 
   return (
-    <AuthContext.Provider value={{ user, status, refresh, updateUser, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, status, signedOutOnPurpose, refresh, updateUser, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   )
