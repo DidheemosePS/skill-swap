@@ -10,13 +10,13 @@ class CurrentUser(BaseModel):
     avatar_url: Optional[str]
     is_onboarded: bool
 
-class OnboardingRequest(BaseModel):
+# Shared by onboarding and settings: the two skill lists and their raw duplicate check.
+class SkillSelection(BaseModel):
     teach_skills: list[SkillInput] = Field(min_length=1, max_length=20)
     learn_skills: list[SkillInput] = Field(min_length=1, max_length=20)
-    availability: AvailabilityInput
 
     @model_validator(mode="after")
-    def validate_no_duplicate_skills(self) -> "OnboardingRequest":
+    def validate_no_duplicate_skills(self) -> "SkillSelection":
         all_skills = [*self.teach_skills, *self.learn_skills]
 
         seen_skill_ids: set[int] = set()
@@ -39,3 +39,7 @@ class OnboardingRequest(BaseModel):
                 seen_custom_names.add(normalized_name)
 
         return self
+
+
+class OnboardingRequest(SkillSelection):
+    availability: AvailabilityInput

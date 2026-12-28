@@ -5,9 +5,10 @@ import pytest
 from sqlmodel import func, select
 from app.core.security import SESSION_COOKIE, hash_session_token
 from app.models.user import AuthAccount, AuthSession, User
-from app.services import google_auth
+from app.services.auth import google as google_auth
+from app.services.auth.flow import APP_URL
 
-APP = google_auth.APP_URL.rstrip("/")
+APP = APP_URL.rstrip("/")
 GOOGLE_USER = {"sub": "google-ana-1", "email": "ana@example.com", "name": "Ana Lima", "picture": None}
 
 
@@ -49,7 +50,7 @@ async def finish_login(client, state="s1", return_to="/dashboard"):
     client.cookies.set("oauth_state", "s1")
     if return_to is not None:
         client.cookies.set("return_to", return_to)
-    return await client.get("/api/v1/auth/callback", params={"code": "c", "state": state})
+    return await client.get("/api/v1/auth/google/callback", params={"code": "c", "state": state})
 
 
 def error_of(response):
@@ -67,7 +68,7 @@ def test_login_redirects_to_google_with_state_and_return_to(api):
         assert r.cookies["oauth_state"] == state
 
         # Back from Google with the cookies the browser kept, the member lands where they started.
-        done = await client.get("/api/v1/auth/callback", params={"code": "c", "state": state})
+        done = await client.get("/api/v1/auth/google/callback", params={"code": "c", "state": state})
         assert done.headers["location"] == f"{APP}/sessions"
 
     api(body)
@@ -77,16 +78,8 @@ def test_login_redirects_to_google_with_state_and_return_to(api):
 def test_login_replaces_an_off_site_return_to(api, bad):
     async def body(client, session):
         state = parse_qs(urlparse((await start_login(client, bad)).headers["location"]).query)["state"][0]
-        done = await client.get("/api/v1/auth/callback", params={"code": "c", "state": state})
+        done = await client.get("/api/v1/auth/google/callback", params={"code": "c", "state": state})
         assert done.headers["location"] == f"{APP}/dashboard"
-
-    api(body)
-
-
-def test_github_is_not_available_yet_and_unknown_providers_are_refused(api):
-    async def body(client, session):
-        assert (await client.get("/api/v1/auth/github/login")).status_code == 501
-        assert (await client.get("/api/v1/auth/facebook/login")).status_code == 422
 
     api(body)
 
@@ -169,7 +162,7 @@ def test_a_state_mismatch_is_refused(api):
 
 def test_a_missing_state_cookie_is_refused(api):
     async def body(client, session):
-        r = await client.get("/api/v1/auth/callback", params={"code": "c", "state": "s1"})
+        r = await client.get("/api/v1/auth/google/callback", params={"code": "c", "state": "s1"})
         await assert_sent_back_to_login(client, session, r, "state")
 
     api(body)
@@ -177,7 +170,7 @@ def test_a_missing_state_cookie_is_refused(api):
 
 def test_cancelling_at_google_returns_to_login(api):
     async def body(client, session):
-        r = await client.get("/api/v1/auth/callback", params={"error": "access_denied"})
+        r = await client.get("/api/v1/auth/google/callback", params={"error": "access_denied"})
         await assert_sent_back_to_login(client, session, r, "google")
 
     api(body)
@@ -245,5 +238,53 @@ def test_sign_out_without_a_session_still_succeeds(api):
 def test_sign_out_is_not_a_get(api):
     async def body(client, session):
         assert (await client.get("/api/v1/auth/sign-out")).status_code == 405
+
+    api(body)
+
+
+# Two first sign-ins for the same new account at once
+
+def test_a_lost_first_sign_in_race_uses_the_member_the_winner_created(api, monkeypatch):
+    from app.models.user import AuthProvider
+    from app.services.auth import signin
+
+    async def body(client, session):
+        winner = User(name="Ana Lima")
+        winner.auth_accounts.append(AuthAccount(provider=AuthProvider.GOOGLE, provider_account_id="race-1", username="ana@example.com"))
+        session.add(winner)
+        # Committed so the failed insert below rolls back only itself, not this setup.
+        await session.commit()
+        # Read now: the rollback inside the code under test expires every loaded object.
+        winner_id = winner.id
+
+        real_lookup, calls = signin._account_for, []
+
+        async def lookup_misses_first(*args):
+            calls.append(1)
+            return None if len(calls) == 1 else await real_lookup(*args)
+
+        monkeypatch.setattr(signin, "_account_for", lookup_misses_first)
+        user_id = await signin.find_or_create_member(session, AuthProvider.GOOGLE, "race-1", "ana@example.com", "Ana Lima", None)
+        assert user_id == winner_id
+        count = (await session.exec(select(func.count()).select_from(User).where(User.name == "Ana Lima"))).one()
+        assert count == 1
+    api(body)
+
+
+# Google answers 200 but not with a usable ID token
+
+@pytest.mark.parametrize("answer", [
+    httpx2.Response(200, json={}),                      # no id_token at all
+    httpx2.Response(200, json={"id_token": ""}),         # an empty one
+    httpx2.Response(200, text="<html>not json</html>"),  # not JSON
+], ids=["no id_token", "empty id_token", "not JSON"])
+def test_a_200_without_a_usable_id_token_returns_to_login(api, monkeypatch, answer):
+    async def body(client, session):
+        async def post(self, *args, **kwargs):
+            return answer
+
+        monkeypatch.setattr(FakeGoogle, "post", post)
+        r = await finish_login(client)
+        await assert_sent_back_to_login(client, session, r, "google")
 
     api(body)

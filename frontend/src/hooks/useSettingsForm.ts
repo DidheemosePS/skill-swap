@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { saveSettings } from '../services/settingsService'
+import { toSettingsErrors } from '../services/settingsApi'
 import type { ConnectedAccount, ProfileSettings } from '../types'
 import { slotKey } from '../utils/availability'
 import { useToast } from './useToast'
@@ -45,7 +46,7 @@ const trimText = (draft: ProfileSettings): ProfileSettings => ({
   bio: draft.bio.trim(),
 })
 
-// All four tabs edit one draft, so switching tabs never loses an edit and one save covers everything.
+/** All four tabs edit one draft, so switching tabs never loses an edit and one save covers everything. */
 export function useSettingsForm(initial: ProfileSettings, onSaved: () => void) {
   const [saved, setSaved] = useState(initial)
   const [draft, setDraft] = useState(initial)
@@ -53,6 +54,9 @@ export function useSettingsForm(initial: ProfileSettings, onSaved: () => void) {
   const toast = useToast()
   // Errors only show once the member tries to save, rather than while they're still typing.
   const [showErrors, setShowErrors] = useState(false)
+  // Problems the server found that the form can't see, such as a skill that doesn't exist. They stay until
+  // the next save or discard, so the member can follow "Go to ..." and fix them.
+  const [serverErrors, setServerErrors] = useState<SettingsError[]>([])
 
   const changedTabs = (Object.keys(TAB_FIELDS) as SettingsTab[]).filter((tab) =>
     TAB_FIELDS[tab].some((field) => normalize(draft, field) !== normalize(saved, field)),
@@ -70,6 +74,7 @@ export function useSettingsForm(initial: ProfileSettings, onSaved: () => void) {
     setShowErrors(true)
     if (errors.length > 0) return
     setIsSaving(true)
+    setServerErrors([])
     try {
       const next = await saveSettings(trimText(draft))
       setSaved(next)
@@ -77,7 +82,12 @@ export function useSettingsForm(initial: ProfileSettings, onSaved: () => void) {
       setShowErrors(false)
       onSaved()
       toast.success('Changes saved.')
-    } catch {
+    } catch (error) {
+      const fieldErrors = toSettingsErrors(error)
+      if (fieldErrors.length > 0) {
+        setServerErrors(fieldErrors)
+        return
+      }
       toast.error("We couldn't save your changes. They're still here.", save)
     } finally {
       setIsSaving(false)
@@ -87,6 +97,7 @@ export function useSettingsForm(initial: ProfileSettings, onSaved: () => void) {
   function discard() {
     setDraft(saved)
     setShowErrors(false)
+    setServerErrors([])
   }
 
   // Connecting or disconnecting saves at once, so both copies take the new list, while any
@@ -106,7 +117,7 @@ export function useSettingsForm(initial: ProfileSettings, onSaved: () => void) {
     draft,
     changedTabs,
     isDirty,
-    errors: showErrors ? errors : [],
+    errors: [...(showErrors ? errors : []), ...serverErrors],
     isSaving,
     update,
     save,

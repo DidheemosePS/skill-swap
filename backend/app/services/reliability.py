@@ -4,6 +4,10 @@ from app.models.swap_request import SwapRequest
 
 
 async def get_record(session, user_id):
+    """Return the member's credibility counts from their settled sessions. Read-only.
+
+    Two-way sessions count as taught and learned. Absences and late cancels lower attendance_rate (None before any settle).
+    """
     results = (await session.exec(
         select(Session, SwapRequest)
         .where(Session.swap_request_id == SwapRequest.id, 
@@ -38,7 +42,7 @@ async def get_record(session, user_id):
 
     attendance_rate = None if total == 0 else attended / total
 
-    # is_reliable needs ratings and disputes from the explore phase.
+    # is_reliable stays False until ratings and disputes exist (Explore phase).
     return {
         "sessions_taught": sessions_taught, 
         "sessions_learned": sessions_learned,

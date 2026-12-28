@@ -4,7 +4,7 @@ Every endpoint the frontend calls. Requests and responses use snake_case; `src/s
 
 The services currently return mock data through `src/services/mockClient.ts`. Set `VITE_MOCK_FAIL` to a comma-separated list of feature names to simulate a failure.
 
-`VITE_API=real` (in `frontend/.env.local`, not committed) switches the services that have a backend to the real API through `src/services/apiClient.ts`; the Vite dev server proxies `/api` to the backend on port 8000, so the session cookie is stored for the frontend's own origin. Switched so far: auth (`GET /users/me`, sign-in, sign-out). Everything else stays on the mock until its backend phase lands. Without the flag the whole app runs on mocks, with no backend needed.
+`VITE_API=real` (in `frontend/.env.local`, not committed) switches the services that have a backend to the real API through `src/services/apiClient.ts`; the Vite dev server proxies `/api` to the backend on port 8000, so the session cookie is stored for the frontend's own origin. Switched so far: auth (`GET /users/me`, sign-in, sign-out), skills, onboarding, the record, and settings (`GET` and `PUT /users/me/settings`; connect and disconnect too: `connectAccount` navigates to `/api/v1/auth/{provider}/connect`, `disconnectAccount` sends the DELETE and maps a `409` to `LastAccountError`; Settings shows `?error=` through `useConnectError`). Everything else stays on the mock until its backend phase lands. Without the flag the whole app runs on mocks, with no backend needed.
 
 **No credits (since 2026-12-04):** the MVP is free. There is no wallet, escrow or ledger, and any member can send a two-way or one-way request. The frontend mock follows this contract; `GET /users/me/record` is `fetchMyRecord` in `src/services/recordService.ts`.
 
@@ -460,7 +460,7 @@ Response `200`: the updated current user, the same shape as `GET /users/me`, wit
 
 ## Settings
 
-### `GET /users/me/settings` (`fetchSettings`, mock feature `settings`)
+### `GET /users/me/settings` (`fetchSettings`, mock feature `settings`; real API switched)
 
 ```json
 {
@@ -476,7 +476,7 @@ Response `200`: the updated current user, the same shape as `GET /users/me`, wit
 }
 ```
 
-### `PUT /users/me/settings` (`saveSettings`, mock feature `save-settings`)
+### `PUT /users/me/settings` (`saveSettings`, mock feature `save-settings`; real API switched; a `422` whose `loc[1]` names a field puts an error with `Go to ...` in the save bar, any other failure shows the generic toast)
 
 One request for all four tabs, so a save is all or nothing. The body has the same shape as the `GET`, except that skills are sent as `skill_id` or `custom_name` (below), and the response `200` is the saved settings.
 
@@ -489,17 +489,17 @@ One request for all four tabs, so a save is all or nothing. The body has the sam
 | `availability.slots` | At least 1 |
 | `connected_accounts` | Only `show_on_profile` can change here. Connecting and disconnecting have their own endpoints below. |
 
-Respond `422` with the failing field if a rule is broken. After saving, the backend recalculates the member's matches and open time blocks, and sets the public profile's `social_links` to the accounts with `show_on_profile: true`. Existing sessions, requests and holds keep their times.
+Respond `422` with the failing field if a rule is broken. Every `422`, from the schema or from the service, has the same body, `{ "detail": [{ "loc": ["body", "connected_accounts"], "msg": "...", "type": "..." }] }`, so one parser turns `loc[1]` into the section for `Go to ...` (`name`/`headline`/`bio` Profile, `teach_skills`/`learn_skills` Skills, `availability` Availability, `connected_accounts` Account, `onboarding` none). `409` keeps a plain string. The service answers `422` when the member hasn't finished onboarding, or when `connected_accounts` names a provider the member hasn't connected. A provider left out of `connected_accounts` keeps its current `show_on_profile`. After saving, the backend recalculates the member's matches and open time blocks, and sets the public profile's `social_links` to the accounts with `show_on_profile: true`. Existing sessions, requests and holds keep their times.
 
 ### `GET /auth/{provider}/connect` (`connectAccount`, mock feature `connect-account`)
 
 Built together with GitHub sign-in: with Google as the only provider there is nothing to connect, and disconnecting would always be the last account.
 
-`provider` is `google` or `github`. This is a browser redirect to the provider's OAuth page, which returns to `/settings?tab=account`. The new account starts with `show_on_profile: false`. Respond with an error on return if that provider account already belongs to another member. The page only allows connecting when there are no unsaved changes, because the redirect leaves the page. The mock resolves in place and returns the updated `connected_accounts`.
+`provider` is `google` or `github`. This is a browser redirect to the provider's OAuth page, which returns to `/settings?tab=account`. The new account starts with `show_on_profile: false`. Respond with an error on return if that provider account already belongs to another member. The page only allows connecting when there are no unsaved changes, because the redirect leaves the page. The mock resolves in place and returns the updated `connected_accounts`. **Built (backend):** `GET /api/v1/auth/{provider}/connect` needs a session (`401`). It redirects straight back with `?error=provider` if that provider is already connected, otherwise to the provider. Errors come back on `/settings?tab=account&error=` as `taken`, `provider`, `session`, `state`, `google` or `github`. The member's session is not changed.
 
 ### `DELETE /users/me/accounts/{provider}` (`disconnectAccount`, mock feature `connect-account`)
 
-Response `200`: the remaining `connected_accounts`. Respond `409` if it's the member's only account, because Google and GitHub are the only ways to sign in.
+Response `200`: the remaining `connected_accounts`. Respond `409` if it's the member's only account, because Google and GitHub are the only ways to sign in. **Built (backend):** a provider that isn't connected returns `200` with the list unchanged, checked before the `409`. The `409` body is a plain string. An unknown provider returns `422`, no session `401`. Deleting the row frees that identity, so signing in with it later creates a new member. The frontend calls it when `VITE_API=real`.
 
 Signing out is under [Auth](#auth).
 

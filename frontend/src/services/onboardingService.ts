@@ -1,16 +1,12 @@
 import { mockCurrentUser } from '../data/mockData'
-import type { CurrentUser, OnboardingPayload, UserSkill } from '../types'
+import type { CurrentUser, OnboardingPayload } from '../types'
 import { apiRequest, isRealApi } from './apiClient'
 import { toCurrentUser } from './authService'
 import type { MeResponse } from './authService'
 import { mockRequest } from './mockClient'
+import { toRequestSkill } from './skillPayload'
 
-// A catalog skill goes by id; a skill the member typed goes by name, and the backend matches it to an
-// existing skill case-insensitively or creates it. The frontend's temporary custom-* ids are never sent.
-const toRequestSkill = ({ skill, proficiency }: UserSkill) =>
-  skill.isCustom ? { custom_name: skill.name, proficiency } : { skill_id: Number(skill.id), proficiency }
-
-// POST /users/me/onboarding answers with the updated current user, and 409 when the member already finished.
+/** POST /users/me/onboarding answers with the updated current user, and 409 when the member already finished. */
 export async function completeOnboarding(payload: OnboardingPayload): Promise<CurrentUser> {
   if (isRealApi) {
     const me = await apiRequest<MeResponse>('/users/me/onboarding', {

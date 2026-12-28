@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { useConnectError } from '../hooks/useConnectError'
 import AlertBanner from '../components/common/AlertBanner'
 import AccountSection from '../components/settings/AccountSection'
 import AvailabilitySection from '../components/settings/AvailabilitySection'
@@ -34,6 +35,7 @@ function SettingsForm({ initial }: { initial: ProfileSettings }) {
   // Reloads the signed-in member after a save, so the navbar shows a new name straight away.
   const form = useSettingsForm(initial, refresh)
   const [searchParams] = useSearchParams()
+  useConnectError()
   // An old ?tab= link (or a shared one) still lands on its section, now by scrolling to it once on arrival.
   const linked = TAB_IDS.find((id) => id === searchParams.get('tab'))
   useEffect(() => {

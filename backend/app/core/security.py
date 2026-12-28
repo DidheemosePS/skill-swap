@@ -14,11 +14,15 @@ SESSION_LENGTH = timedelta(days=7)
 IS_PRODUCTION = os.getenv("ENVIRONMENT") == "production"
 
 def hash_session_token(token: str) -> str:
-    # Only the hash is stored, so a leaked auth_sessions row can't be used as a cookie.
+    """Return the SHA-256 hex of a session token.
+
+    Only the hash is stored, so a leaked auth_sessions row can't be used as a cookie.
+    """
     return hashlib.sha256(token.encode()).hexdigest()
 
-# HttpOnly: page scripts can't read it, so an XSS bug can't steal the session.
-# SameSite=Lax: other sites can't make the browser send it with their POSTs or background requests.
-# max_age: the browser forgets it when the session would expire anyway.
 def set_session_cookie(response: Response, token: str):
+    """Set the session cookie, HttpOnly so an XSS bug can't read it.
+
+    SameSite=Lax keeps other sites' POSTs and background requests from carrying it. It expires with the session.
+    """
     response.set_cookie(SESSION_COOKIE, token, httponly=True, secure=IS_PRODUCTION, samesite="lax", max_age=int(SESSION_LENGTH.total_seconds()))

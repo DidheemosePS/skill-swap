@@ -9,11 +9,13 @@ import ProviderIcon from './ProviderIcon'
 const PROVIDERS: SocialProvider[] = ['google', 'github']
 
 // What the backend's ?error= reasons mean to the member: `state` is a sign-in that expired or was started
-// in another tab, anything else is the provider refusing or failing.
+// in another tab, google and github are that provider refusing or failing.
 const SIGN_IN_ERRORS: Record<string, string> = {
   state: 'That sign-in timed out or was started in another tab. Please try again.',
+  google: "We couldn't sign you in with Google. Please try again.",
+  github: "We couldn't sign you in with GitHub. Please try again.",
 }
-const DEFAULT_SIGN_IN_ERROR = "We couldn't sign you in with Google. Please try again."
+const DEFAULT_SIGN_IN_ERROR = "We couldn't sign you in. Please try again."
 
 interface SignInPanelProps {
   // The page to land on after signing in.
@@ -22,10 +24,12 @@ interface SignInPanelProps {
   error?: string | null
 }
 
-// The sign-in form, shown by the /login route (LoginPage). Signing in loads the member into the auth
-// context, and LoginPage then redirects — back to the page AuthGate recorded, or to the dashboard. The
-// two provider buttons look the way those buttons look everywhere: white, the provider's own mark,
-// "Continue with".
+/**
+ * The sign-in form, shown by the /login route (LoginPage). Signing in loads the member into the auth
+ * context, and LoginPage then redirects — back to the page AuthGate recorded, or to the dashboard. The
+ * two provider buttons look the way those buttons look everywhere: white, the provider's own mark,
+ * "Continue with".
+ */
 export default function SignInPanel({ returnTo, error }: SignInPanelProps) {
   const { signIn } = useAuth()
   const [pending, setPending] = useState<SocialProvider | null>(null)

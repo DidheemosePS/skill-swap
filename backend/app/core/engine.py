@@ -8,6 +8,8 @@ from sqlmodel.ext.asyncio.session import AsyncSession
 load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL is not set. Copy backend/.env.example to backend/.env and fill it in.")
 # SQL logging only when ENVIRONMENT is explicitly "development", so a missing setting never logs queries in production.
 IS_DEVELOPMENT = os.getenv("ENVIRONMENT") == "development"
 
@@ -21,8 +23,8 @@ async_session_maker = async_sessionmaker(
     expire_on_commit=False
 )
 
-# One database session per request, closed when the request ends. Tests swap this out for a rolled-back session.
 async def get_session():
+    """Yield one database session per request, closed when the request ends; tests swap it for a rolled-back one."""
     async with async_session_maker() as session:
         yield session
         
