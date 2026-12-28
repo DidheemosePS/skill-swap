@@ -25,8 +25,11 @@ GITHUB_REDIRECT_URI = os.getenv("GITHUB_REDIRECT_URI")
 
 logger = logging.getLogger(__name__)
 
-def _authorize_url(state: str, challenge: str) -> str:
-    """Build GitHub's authorize URL with the PKCE challenge, asking only for the public profile (read:user)."""
+def _authorize_url(state: str, challenge: str, pick_account: bool = False) -> str:
+    """Build GitHub's authorize URL with the PKCE challenge, asking only for the public profile (read:user).
+
+    `pick_account` forces GitHub's account picker, so a member signed in to several GitHub accounts can choose one.
+    """
     params = {
         "client_id": GITHUB_CLIENT_ID,
         "redirect_uri": GITHUB_REDIRECT_URI,
@@ -35,11 +38,16 @@ def _authorize_url(state: str, challenge: str) -> str:
         "code_challenge": challenge,
         "code_challenge_method": "S256",
     }
+    if pick_account:
+        params["prompt"] = "select_account"
     return f"https://github.com/login/oauth/authorize?{urlencode(params)}"
 
 def github_login(return_to: str, connect: bool = False):
-    """Redirect the browser to GitHub's authorize page and set the login cookies, including the PKCE verifier."""
-    return flow.begin_login(return_to, _authorize_url, pkce=True, connect=connect)
+    """Redirect the browser to GitHub's authorize page and set the login cookies, including the PKCE verifier.
+
+    A connect always shows GitHub's account picker, because the browser's current GitHub account is often not the one to link.
+    """
+    return flow.begin_login(return_to, lambda state, challenge: _authorize_url(state, challenge, pick_account=connect), pkce=True, connect=connect)
 
 async def github_auth_callback(request: Request, session: SessionDep, code: str | None = None, state: str | None = None, error: str | None = None):
     """Verify GitHub's callback, find or create the member and start a session. Commits.
